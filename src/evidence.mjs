@@ -1,6 +1,6 @@
 import {inspectLog} from './logreview.mjs';
 import {scenario} from './matrix.mjs';
-import {readFileSync} from 'node:fs';
+import {readFileSync,readdirSync} from 'node:fs';
 import {baseline,candidate} from './pins.mjs';
 
 const equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
@@ -30,7 +30,7 @@ export function verifiedReplay(rows) {
   return rows.map(validateReplay);
 }
 
-export function buildReport(rows) {
+export function buildReport(rows,file=null) {
   const stats=inspectLog(rows);
   const replay=verifiedReplay(JSON.parse(readFileSync(new URL('../replay.json',import.meta.url),'utf8')));
   const events=rows.map(({name,seq,at,payload})=>({
@@ -40,10 +40,36 @@ export function buildReport(rows) {
   const handoffs=rows.filter(row=>row.name==='batch').map(({payload})=>({
     analyst:payload.analyst,reviewer:payload.reviewer
   }));
-  return {stats,replay,events,cases,handoffs,baseline,candidate};
+  // Describe the actual evidence source so the dashboard never presents a
+  // historical sample as a current live result.
+  const source={
+    file,
+    mode:stats.mode,
+    resumed:stats.resumed,
+    startedAt:rows[0].at,
+    finishedAt:rows.at(-1).at,
+    seconds:Math.round(stats.duration/1000),
+    label:stats.resumed?'Recovery sample':(stats.mode==='overnight'?'Overnight run':'Sample run')
+  };
+  return {stats,replay,events,cases,handoffs,baseline,candidate,source};
+}
+
+// Prefer a completed overnight run, then a resumed overnight log, then any
+// validated sample. Newer finishes win ties.
+export function selectRun(entries) {
+  if(!entries.length)throw new Error('No validated run evidence');
+  const rank=e=>e.stats.mode==='overnight'?(e.stats.resumed?2:3):1;
+  return entries.reduce((best,e)=>
+    rank(e)>rank(best)||(rank(e)===rank(best)&&e.rows.at(-1).at>best.rows.at(-1).at)?e:best);
 }
 
 export function loadReport(){
-  const file=new URL('../runs/recovery-sample-2026-12-17.jsonl',import.meta.url);
-  return buildReport(readFileSync(file,'utf8').trim().split('\n').map(JSON.parse));
+  const directory=new URL('../runs/',import.meta.url);
+  const entries=[];
+  for(const name of readdirSync(directory).filter(name=>name.endsWith('.jsonl')).sort()){
+    const rows=readFileSync(new URL(name,directory),'utf8').trim().split('\n').map(JSON.parse);
+    try{entries.push({file:name,stats:inspectLog(rows),rows});}catch{/* skip invalid logs */}
+  }
+  const best=selectRun(entries);
+  return buildReport(best.rows,best.file);
 }

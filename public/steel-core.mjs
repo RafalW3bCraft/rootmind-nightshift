@@ -39,18 +39,22 @@ export function intent(text) {
 }
 
 export function verifyRecovery({events,stats,handoffs}) {
-  if(events.some((e,i)=>e.seq!==i+1) || events.filter(e=>e.name==='resume').length!==1 ||
-    events.at(-1)?.name!=='finish')throw new Error('Recovery record incomplete');
+  if(events.some((e,i)=>e.seq!==i+1) || events.at(-1)?.name!=='finish')throw new Error('Recovery record incomplete');
+  const ids=events.filter(e=>e.name==='case').map(e=>e.caseId);
+  const unique=new Set(ids).size;
+  if(!unique||unique!==stats.cases||ids.length!==unique)throw new Error('Recovery sequence changed');
+  const trace=handoffs[0];
+  if(!trace?.analyst || !trace.reviewer || trace.analyst===trace.reviewer)throw new Error('No distinct traces');
+  if(!stats.resumed){
+    if(events.some(e=>e.name==='resume'))throw new Error('Recovery record incomplete');
+    return {unique,next:null,reused:0};
+  }
+  if(events.filter(e=>e.name==='resume').length!==1)throw new Error('Recovery record incomplete');
   const pause=events.findIndex(e=>e.name==='resume');
   const next=events[pause-1]?.next;
   const rest=events.slice(pause+1);
-  const ids=events.filter(e=>e.name==='case').map(e=>e.caseId);
-  const unique=new Set(ids).size;
   const resumed=rest.find(e=>e.name==='checkpoint');
-  if(next!=='reviewer'||resumed?.next!=='final'||rest.some(e=>e.name==='case')||
-    !unique||unique!==stats.cases||ids.length!==unique||!stats.resumed)throw new Error('Recovery sequence changed');
-  const trace=handoffs[0];
-  if(!trace?.analyst || !trace.reviewer || trace.analyst===trace.reviewer)throw new Error('No distinct traces');
+  if(next!=='reviewer'||resumed?.next!=='final'||rest.some(e=>e.name==='case'))throw new Error('Recovery sequence changed');
   return {unique,next,reused:rest.filter(e=>e.action==='reuse').length};
 }
 
@@ -101,8 +105,12 @@ export function respond(text,report,gate,previous) {
   if(action==='recovery'||action==='verify'){
     const proof=verifyRecovery(report);
     const audit=auditRows(report.replay);
-    const recovery='Omega resumed at the '+proof.next+' checkpoint. '+proof.unique+' unique cases ran once and '+proof.reused+' stage results were reused.';
-    const reason='This recovery sample cannot establish six hours of uninterrupted work.';
+    const recovery=proof.next?
+      'Omega resumed at the '+proof.next+' checkpoint. '+proof.unique+' unique cases ran once and '+proof.reused+' stage results were reused.':
+      'No restart was recorded in this log. '+proof.unique+' unique cases ran once in '+report.stats.mode+' mode.';
+    const reason=report.stats.mode==='overnight'?
+      'Check the event window, six-hour duration and SonarQube separately before treating this as qualifying evidence.':
+      'This recovery sample cannot establish six hours of uninterrupted work.';
     const counts='I compared '+audit.total+' controlled cases at two browser widths. '+audit.after+' still differ from MCP.';
     return {action,proof,audit,body:action==='verify'?[counts,recovery,gateMessage(gate),reason].join('\n'):recovery+' '+reason};
   }

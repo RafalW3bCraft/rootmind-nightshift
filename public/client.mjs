@@ -30,14 +30,30 @@ function heading(){
   el('compare').href='https://github.com/RafalW3bCraft/account-desk/compare/'+report.baseline+'...'+report.candidate;
 }
 
+function longDuration(seconds){
+  const hours=Math.floor(seconds/3600);
+  const minutes=Math.floor(seconds%3600/60);
+  const rest=Math.floor(seconds%60);
+  return (hours?hours+' h ':'')+(minutes?minutes+' m ':'')+rest+' s';
+}
+
 function activity(){
-  const {stats,events,handoffs}=report;
+  const {stats,events,handoffs,source}=report;
   const timestamp=new Date(events[0].at).toLocaleDateString('en-GB',{timeZone:'UTC',day:'numeric',month:'short',year:'numeric'});
-  text('duration',(stats.duration/1000).toFixed(3)+' s');
-  text('stamp','Recovery sample · '+timestamp+' · '+events[0].at.slice(11,19)+' UTC');
-  const next=events.slice(0,events.findIndex(row=>row.name==='resume')).filter(row=>row.name==='checkpoint').at(-1)?.next;
-  text('resume','Omega resumed at the '+next+' checkpoint after a forced stop. All '+stats.cases+
-    ' cases ran once. This sample does not prove six hours of unattended work.');
+  const seconds=stats.duration/1000;
+  text('duration',seconds>=3600?longDuration(seconds):seconds.toFixed(3)+' s');
+  text('stamp',source.label+' · '+timestamp+' · '+events[0].at.slice(11,19)+' UTC');
+  if(stats.resumed){
+    const next=events.slice(0,events.findIndex(row=>row.name==='resume')).filter(row=>row.name==='checkpoint').at(-1)?.next;
+    text('resume','Omega resumed at the '+next+' checkpoint after a forced stop. All '+stats.cases+
+      ' cases ran once. This sample does not prove six hours of unattended work.');
+  }else if(stats.mode==='overnight'){
+    text('resume','No restart was recorded. All '+stats.cases+' cases ran once in this overnight log. Check the event window and quality gate separately.');
+  }else{
+    text('resume','No restart was recorded. All '+stats.cases+' cases ran once. This sample does not prove six hours of unattended work.');
+  }
+  const raw=el('rawLog');
+  if(raw && source.file)raw.href='https://github.com/RafalW3bCraft/rootmind-nightshift/blob/main/runs/'+source.file;
   el('traces').replaceChildren(...handoffs.flatMap(row=>[
     create('code','Analyst · '+row.analyst),create('code','Reviewer · '+row.reviewer)
   ]));

@@ -71,5 +71,9 @@ export function serve(report=loadReport,studio=null) {
 if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href){
   loadReport();
   const port=Number(process.env.PORT||3000);
-  serve().listen(port,process.env.RENDER==='true'?'0.0.0.0':'127.0.0.1',()=>console.log('Night Shift listening on port',port));
+  const server=serve();
+  const stop=()=>server.close(()=>process.exit(0));
+  process.once('SIGTERM',stop);
+  process.once('SIGINT',stop);
+  server.listen(port,process.env.RENDER==='true'?'0.0.0.0':'127.0.0.1',()=>console.log('Night Shift listening on port',port));
 }
