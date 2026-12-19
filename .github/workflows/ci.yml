@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  suite:
+    name: Build and test (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['22', '24']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      - run: npm test
+
+  browser:
+    name: Browser and MCP integration
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: node src/build.mjs
+      - name: Install the pinned Chromium
+        run: |
+          node node_modules/playwright-core/cli.js install chromium
+          echo "CHROMIUM=$(node -e "import('playwright-core').then(m=>console.log(m.chromium.executablePath()))")" >> "$GITHUB_ENV"
+      - name: Clone the Account Desk target checkouts
+        run: |
+          git clone https://github.com/RafalW3bCraft/account-desk.git desk-before
+          git -C desk-before checkout --detach 40e94ec2fbd2dcd39885288163adee6bb3c470c7
+          git -C desk-before worktree add --detach ../desk-review 57f25a183a1adad593ea41ba8c5a98701628577d
+      - name: Test the original checkout
+        env:
+          DESK_BEFORE: desk-before
+          DESK_ROOT: desk-before
+          DESK_BASELINE: '1'
+        run: npm test
+      - name: Test the review branch checkout
+        env:
+          DESK_BEFORE: desk-before
+          DESK_ROOT: desk-review
+        run: npm test
