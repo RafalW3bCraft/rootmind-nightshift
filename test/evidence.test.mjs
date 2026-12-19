@@ -1,7 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
-import {buildReport,selectRun} from '../src/evidence.mjs';
+import {readFileSync,mkdtempSync,rmSync,writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {buildReport,selectRun,loadReport} from '../src/evidence.mjs';
 import {inspectLog} from '../src/logreview.mjs';
 import {scenario} from '../src/matrix.mjs';
 import {baseline,candidate} from '../src/pins.mjs';
@@ -68,4 +71,15 @@ test('uninterrupted evidence is labelled and described without claiming recovery
   assert.match(answer.body,/qualifying evidence/);
   const sample=buildReport(sampleRows,'recovery-sample-2026-12-17.jsonl');
   assert.match(respond('can we submit?',sample,null).body,/six hours/i);
+});
+
+test('evidence discovery skips malformed logs and still selects a valid run',t=>{
+  const dir=mkdtempSync(join(tmpdir(),'runs-'));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  writeFileSync(join(dir,'broken.jsonl'),'{"seq":1}\nnot json\n');
+  writeFileSync(join(dir,'empty.jsonl'),'');
+  writeFileSync(join(dir,'valid.jsonl'),readFileSync('runs/recovery-sample-2026-12-17.jsonl'));
+  const report=loadReport(pathToFileURL(dir+'/'));
+  assert.equal(report.source.file,'valid.jsonl');
+  assert.equal(report.stats.cases,8);
 });

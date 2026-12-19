@@ -24,7 +24,13 @@ export const model=new ChatCompletionsCompatibleProvider(modelConfig(process.env
 export async function modelReady(env=process.env) {
   const config=modelConfig(env);
   const url=config.baseUrl.replace(/\/+$/,'')+'/models';
-  const response=await fetch(url,{signal:AbortSignal.timeout(15000),redirect:'error',credentials:'omit'});
+  const headers=config.apiKey?{authorization:'Bearer '+config.apiKey}:undefined;
+  let response;
+  try {
+    response=await fetch(url,{signal:AbortSignal.timeout(15000),redirect:'error',credentials:'omit',headers});
+  } catch {
+    throw new Error('Model server not ready at '+config.baseUrl);
+  }
   if(!response.ok) throw new Error('Model server not ready at '+config.baseUrl);
   return config.baseUrl;
 }

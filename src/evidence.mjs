@@ -63,12 +63,13 @@ export function selectRun(entries) {
     rank(e)>rank(best)||(rank(e)===rank(best)&&e.rows.at(-1).at>best.rows.at(-1).at)?e:best);
 }
 
-export function loadReport(){
-  const directory=new URL('../runs/',import.meta.url);
+export function loadReport(directory=new URL('../runs/',import.meta.url)){
   const entries=[];
   for(const name of readdirSync(directory).filter(name=>name.endsWith('.jsonl')).sort()){
-    const rows=readFileSync(new URL(name,directory),'utf8').trim().split('\n').map(JSON.parse);
-    try{entries.push({file:name,stats:inspectLog(rows),rows});}catch{/* skip invalid logs */}
+    try{
+      const rows=readFileSync(new URL(name,directory),'utf8').trim().split('\n').map(JSON.parse);
+      entries.push({file:name,stats:inspectLog(rows),rows});
+    }catch{/* skip malformed or invalid logs */}
   }
   const best=selectRun(entries);
   return buildReport(best.rows,best.file);
