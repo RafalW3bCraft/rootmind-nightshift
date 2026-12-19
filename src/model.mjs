@@ -13,8 +13,18 @@ export function modelConfig(env){
   if(mode!=='local') throw new Error('Unsupported model provider');
   return {
     id:'local',model:'qwen2.5-coder-1.5b-instruct',
-    baseUrl:env.SHIFT_SPLIT_MODEL==='1'?'http://127.0.0.1:9932/v1':'http://127.0.0.1:9931/v1'
+    baseUrl:env.SHIFT_LOCAL_URL || (env.SHIFT_SPLIT_MODEL==='1'?'http://127.0.0.1:9932/v1':'http://127.0.0.1:9931/v1')
   };
 }
 
 export const model=new ChatCompletionsCompatibleProvider(modelConfig(process.env));
+
+// Fail fast before preflight when the configured model server is unreachable,
+// instead of burning the full Tirion timeout on a cold or missing process.
+export async function modelReady(env=process.env) {
+  const config=modelConfig(env);
+  const url=config.baseUrl.replace(/\/+$/,'')+'/models';
+  const response=await fetch(url,{signal:AbortSignal.timeout(15000),redirect:'error',credentials:'omit'});
+  if(!response.ok) throw new Error('Model server not ready at '+config.baseUrl);
+  return config.baseUrl;
+}

@@ -1,6 +1,7 @@
 import {performance} from 'node:perf_hooks';
 import {mkdirSync,readFileSync,writeFileSync,renameSync,existsSync} from 'node:fs';
 import {readGate} from './sonar.mjs';
+import {modelReady} from './model.mjs';
 import {identity} from './identity.mjs';
 import {preflight} from './receipt.mjs';
 import {run} from './workflow.mjs';
@@ -26,7 +27,7 @@ function report(dir,result,stats) {
 }
 
 function initialize(db,mode,file) {
-  const current=identity(mode);
+  const current=identity(mode,[file,file+'.tmp']);
   const prior=saved(db,'identity');
   if (!prior) {
     if(existsSync(file)) throw new Error('Log already exists. Choose a different name.');
@@ -53,6 +54,7 @@ export async function runShift({db,browser,id,mode,dir}) {
   try {
     let gate=null;
     if(mode==='overnight'){
+      await modelReady(process.env);
       const revision=saved(db,'identity').revision;
       gate=await readGate(revision);
       event(db,'sonar',gate);
@@ -73,7 +75,7 @@ export async function runShift({db,browser,id,mode,dir}) {
     }
     checkPin(process.env.DESK_ROOT,candidate);
     checkPin(process.env.DESK_BEFORE,baseline);
-    if(JSON.stringify(identity(mode))!==JSON.stringify(saved(db,'identity'))) throw new Error('Code changed during shift');
+    if(JSON.stringify(identity(mode,[file,file+'.tmp']))!==JSON.stringify(saved(db,'identity'))) throw new Error('Code changed during shift');
     const stats={mode,batches:i,completed:i*size,mismatches:saved(db,'progress').mismatches,
       uninterrupted,seconds:Math.floor((performance.now()-start)/1000)};
     report(dir,result,stats);

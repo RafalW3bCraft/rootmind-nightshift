@@ -12,7 +12,7 @@ function git(...args) {
   return execFileSync('/usr/bin/git', args, options).trim();
 }
 
-export function identity(mode) {
+export function identity(mode, allowed=[]) {
   const names=[];
   function collect(directory,relative='') {
     for(const entry of readdirSync(directory,{withFileTypes:true})) {
@@ -41,8 +41,15 @@ export function identity(mode) {
   let revision=null;
   if(mode==='overnight'){
     revision=git('rev-parse','HEAD');
+    // A resumed run re-exports its own public log into runs/. Only that exact
+    // path (and its atomic-write sibling) may appear as untracked.
+    const permitted=new Set(allowed);
+    const pending=git('status','--porcelain','--untracked-files=normal')
+      .split('\n').filter(Boolean)
+      .map(line=>line.slice(3).replace(/^"|"$/g,''))
+      .filter(path=>!permitted.has(path));
     if(git('branch','--show-current')!=='main' || git('rev-parse','origin/main')!==revision ||
-      git('status','--porcelain','--untracked-files=normal') || !/^[0-9a-f]{40}$/.test(revision)){
+      pending.length || !/^[0-9a-f]{40}$/.test(revision)){
       throw new Error('Use a fresh, clean main checkout in a dedicated workspace.');
     }
   }

@@ -1,6 +1,13 @@
 import {promisify} from 'node:util';
 import {execFile as execute} from 'node:child_process';
 const execFile=promisify(execute);
+// A cold local model can need more than two minutes for the first prompt.
+export function tirionTimeout(env=process.env) {
+  const value=Number(env.SHIFT_TIRION_TIMEOUT_MS);
+  if(!Number.isFinite(value) || value<1000) return 120000;
+  return Math.floor(value);
+}
+
 export async function requestPlan(finding) {
   if (finding !== 'ranking' && finding !== 'recommendation') {
     throw new Error('Invalid finding');
@@ -16,7 +23,7 @@ export async function requestPlan(finding) {
       '--prompt-permission-mode', 'fail-on-ask',
       '--max-output-tokens', '360',
       '--prompt', `Generate a new ${finding} test. Return only a JSON array with three elements in your preferred order, each of "assigned", "unknown", "unassigned" exactly once. No code or commentary.`
-    ], { timeout: 120000, env });
+    ], { timeout: tirionTimeout(), env });
     return validateOrder(result.stdout);
   } catch {
     throw new Error('Tirion failed. Check local model and CLI configuration.');

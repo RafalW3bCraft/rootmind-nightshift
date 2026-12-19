@@ -27,11 +27,18 @@ test('reject overlapping runs and release on close',t=>{
   lock(dir)();
 });
 
-import {validateOrder} from '../src/action.mjs';
+import {validateOrder,tirionTimeout} from '../src/action.mjs';
 test('a Tirion proposal must be a novel, bounded issue permutation',()=>{
   assert.equal(validateOrder('arbitrary output'),null);
   assert.equal(validateOrder('["assigned","assigned","unknown"]'),null);
   assert.equal(validateOrder('["unknown","assigned","unassigned"]'),null);
   const valid=['assigned','unassigned','unknown'];
   assert.deepEqual(validateOrder(JSON.stringify(valid)),valid);
+});
+test('the Tirion timeout stays bounded but can cover a cold local model',()=>{
+  assert.equal(tirionTimeout({}),120000);
+  assert.equal(tirionTimeout({SHIFT_TIRION_TIMEOUT_MS:'300000'}),300000);
+  assert.equal(tirionTimeout({SHIFT_TIRION_TIMEOUT_MS:'900'}),120000);
+  assert.equal(tirionTimeout({SHIFT_TIRION_TIMEOUT_MS:'nope'}),120000);
+  assert.equal(tirionTimeout({SHIFT_TIRION_TIMEOUT_MS:'-5'}),120000);
 });
