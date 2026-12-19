@@ -57,6 +57,9 @@ With both local llama.cpp servers running (9931 grammar, 9932 unrestricted):
 | Candidate checkout | `DESK_BEFORE=../desk-before DESK_ROOT=../desk-review CHROMIUM=<chromium> npm test` | 43 | 43 | 0 | 0 | Account Desk at `57f25a1` |
 | Log check | `node src/check-log.mjs runs/recovery-sample-2026-12-17.jsonl` | — | OK | — | — | 65,724 ms, resumed, 8 cases, 1 batch, 0 mismatches, 2 traces, Tirion verified |
 | SonarQube main | `node src/sonar.mjs fc5c3d1066d5f270cc18ebc5d900fdc9ef0f284e` | — | OK | — | — | `Sonar way passed on the requested main revision` (re-verified 2026-12-19) |
+| Node 24 default env | `PATH=<node24>/bin:$PATH CHROMIUM=<chromium> npm test` | 43 | 42 | 0 | 1 | Node v24.24.0; skip: `probe.test.mjs` needs `DESK_ROOT` |
+| Node 24 candidate checkout | `PATH=<node24>/bin:$PATH DESK_BEFORE=../desk-before DESK_ROOT=../desk-review CHROMIUM=<chromium> npm test` | 43 | 43 | 0 | 0 | Node v24.24.0; build OK |
+| Report layout / keyboard | `CHROMIUM=<chromium> node src/check-report.mjs .state/shift-first-night/report.html` | — | OK | — | — | Overnight-mode report with gate link; 320/375/768/1280 px, 0 overflow, keyboard disclosure |
 
 Fixes covered by this pass (`bbbff88`):
 

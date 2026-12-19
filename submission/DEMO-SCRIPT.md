@@ -1,8 +1,8 @@
 # Demo script (≤ 3 minutes)
 
 All footage must come from real runs. Do not stage outputs or present the recovery
-sample as the six-hour run. Items marked [BLOCKED] require the overnight run / live
-environment.
+sample as the six-hour run. Items marked [PENDING] require the completed overnight
+run and publication; live sample and recovery footage were verified on 2026-12-19.
 
 ## 0:00–0:20 — Problem
 
@@ -36,7 +36,7 @@ claims more than the published log shows." Click Save brief → download.
 
 ## 1:20–1:55 — Tirion and Omega in the runner
 
-[Needs real terminal capture from a sample run with Tirion + llama.cpp.]
+[Real terminal capture from a sample run with Tirion + llama.cpp; verified live 2026-12-19.]
 Show the runner console: preflight Sonar receipt, Tirion regression request and its
 validated permutation, the native Omega workflow (`measure` → `analyst` →
 `reviewer` → `final`), checkpoints, batch record with two distinct traces.
@@ -53,11 +53,11 @@ reviewer: all eight cases ran once, no measurement or analysis repeated. This is
 the short recovery sample — it is labelled as such and is never presented as the
 six-hour run."
 
-[BLOCKED] Live reproduction: `SHIFT_SPLIT_MODEL=1 node src/shift-recovery.mjs`.
+[Verified live 2026-12-19] Live reproduction: `SHIFT_SPLIT_MODEL=1 node src/shift-recovery.mjs` (60 s) and `node src/recovery.mjs` (37 s).
 
 ## 2:25–2:50 — Six-hour evidence and gate
 
-[BLOCKED] Show `node src/check-log.mjs runs/first-night.jsonl "$RUNNER_SHA"` output:
+[PENDING overnight completion] Show `node src/check-log.mjs runs/overnight-2026-12-19.jsonl fc5c3d1066d5f270cc18ebc5d900fdc9ef0f284e` output:
 uninterrupted, ≥ 6 hours, max gap, 32-case batches, Sonar receipt for the runner
 revision. Show the dashboard now labelled "Overnight run" with duration in hours.
 Show the SonarQube badge "✓ Main/Deployed <sha>".
