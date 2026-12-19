@@ -15,6 +15,7 @@ const port = 3400 + (process.pid % 500);
 const url = 'http://127.0.0.1:' + port;
 const work = mkdtempSync(join(tmpdir(), 'nightshift-demo-'));
 const videos = [];
+const segments = [];
 const log = 'runs/overnight-2026-12-19.jsonl';
 const runnerRevision = 'fc5c3d1066d5f270cc18ebc5d900fdc9ef0f284e';
 
@@ -32,7 +33,12 @@ const segment = async (browser, name, prepare) => {
   } finally {
     await context.close();
   }
-  videos.push(join(dir, readdirSync(dir).find(file => file.endsWith('.webm'))));
+  const file = join(dir, readdirSync(dir).find(name => name.endsWith('.webm')));
+  const probe = spawnSync('/usr/bin/ffprobe', ['-v', 'error', '-show_entries', 'format=duration',
+    '-of', 'default=nw=1:nk=1', file], {encoding: 'utf8'});
+  const duration = Number(probe.stdout.trim());
+  videos.push(file);
+  segments.push({name, duration});
 };
 
 const server = spawn(process.execPath, ['src/console.mjs'], {
@@ -78,7 +84,7 @@ try {
     <p>${stats.cases.toLocaleString('en-US')} unique cases · ${stats.batches} Omega batches · ${stats.mismatches} mismatches · ${stats.traces} distinct traces</p>
     <p>Uninterrupted · Tirion ${escapeHtml(stats.tirion)} · SonarQube gate for ${escapeHtml(stats.revision ?? '')} · max gap ${Math.round(stats.maxGap / 1000)} s</p></div>
     <small>Recorded live from the local dashboard and the published log ${escapeHtml(source.file)}.</small>`);
-    await page.waitForTimeout(7000);
+    await page.waitForTimeout(12000);
   });
 
   // 2. Real dashboard with the published overnight evidence.
@@ -112,7 +118,7 @@ try {
     await page.locator('#report').waitFor({state: 'visible', timeout: 20000});
     await page.locator('#timeline').click();
     await page.selectOption('#filter', 'recovery');
-    await page.waitForTimeout(5000);
+    await page.waitForTimeout(9000);
   });
 
   // 4. Real verifier output and published log excerpt.
@@ -135,7 +141,7 @@ try {
       <pre>${escapeHtml(output)}</pre>
       <p>Excerpt from the published log (start, preflight, one batch, finish):</p>
       <pre>${escapeHtml(excerpt)}</pre>`);
-      await page.waitForTimeout(10000);
+      await page.waitForTimeout(13500);
     });
   }
 } finally {
@@ -153,5 +159,6 @@ const ffmpeg = spawnSync('/usr/bin/ffmpeg', [
   '-movflags', '+faststart', target
 ], {stdio: ['ignore', 'inherit', 'inherit']});
 if (ffmpeg.status !== 0) throw new Error('ffmpeg failed');
+writeFileSync(join('submission', 'demo-segments.json'), JSON.stringify(segments, null, 2) + '\n');
 console.log('Wrote', target, 'from', videos.length, 'real capture segment(s)');
 rmSync(work, {recursive: true, force: true});
