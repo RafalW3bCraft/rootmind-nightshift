@@ -42,7 +42,9 @@ clean `fc5c3d1` checkout (16,320 cases, 510 batches, 0 mismatches, 1,020 traces,
 `fc5c3d1`) and passed `check-log.mjs runs/overnight-2026-12-19.jsonl fc5c3d1...`.
 The published dashboard now labels it "Overnight run".
 
-Remaining release blockers are external authorizations, not code or evidence:
-push/PR/merge to `main` (CI + branch SonarQube run after push), Render deploy +
-live smoke test, final narration/approval of the demo capture, and feedback form
-submission.
+Live `rootmind.cv` is currently healthy on `fc5c3d1` (`/healthz` 200,
+`/api/mode` local:false, `/api/gate` verified deployment revision `fc5c3d1`, old
+sample evidence). Remaining release blockers are external authorizations, not code
+or evidence: push/PR/merge to `main` (CI + branch SonarQube run after push), Render
+deploy of the merged revision + live smoke test, optional narration/approval of the
+demo capture, and feedback form submission.

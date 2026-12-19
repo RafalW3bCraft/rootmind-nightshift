@@ -36,8 +36,10 @@
   `release/production-readiness` are not analyzed until pushed and merged.
 - **GitHub Actions CI** is defined but has not executed on GitHub yet (branch not
   pushed).
-- **Render deployment** has not been performed; it requires authorized merge and a
-  Render deploy, followed by the `/healthz`, `/api/report`, `/api/gate` smoke test.
+- **Render deployment of the release branch** has not been performed; live
+  `rootmind.cv` serves the previous main (`fc5c3d1`, sample evidence). Updating it
+  requires authorized merge and a Render deploy, followed by the `/healthz`,
+  `/api/report`, `/api/gate` smoke test.
 - **Demo capture** is automated and silent (`submission/record-demo.mjs`); human
   narration or approval remains optional.
 

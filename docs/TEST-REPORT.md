@@ -115,6 +115,8 @@ Final verification with `runs/overnight-2026-12-19.jsonl` published:
 | Kane CLI run 3 | `kane-cli run --agent --headless --url http://127.0.0.1:3000 ...` | — | OK | — | — | `result_code 100`, `success.complete`, exit 0; session `fb44597d-2628-45dc-b6d1-4d9147100d38`; verified overnight label, 6 h 7 m 14 s, 16,320 cases, 0 differences, gate `Main fc5c3d1`, Steel `verify all` reply |
 | Kane CLI attempts 1–2 | same dashboard | — | — | automation misstep / wrong expected duration | — | Attempt 1 asserted the stamp without scrolling; attempt 2 caught a documentation rounding error (dashboard shows 6 h 7 m 14 s). Both transcripts preserved under `docs/evidence/`; no product defect. |
 | Demo capture | `CHROMIUM=<chromium> node submission/record-demo.mjs` | — | OK | — | — | 4 real segments, 48.28 s → `submission/demo.mp4` |
+| Controlled replay | `node src/compare.mjs 322528 32` | 32 | 32 | 0 | 0 | Baseline differed in 32/32; review branch 0/32; case 322528 MCP order `6,4,7,3,2` |
+| Submission links | `curl -L` on rootmind.cv, GitHub repo, SonarCloud main | — | 200 | — | — | All three resolve; live `rootmind.cv` `/healthz` 200, `/api/mode` local:false, `/api/gate` verified deployment revision `fc5c3d1` |
 
 ## Baseline before changes
 
