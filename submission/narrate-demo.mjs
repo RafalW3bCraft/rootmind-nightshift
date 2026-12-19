@@ -3,21 +3,17 @@
 // API key in this environment, so the narration uses Microsoft Edge's neural
 // TTS voice en-US-AndrewMultilingualNeural.
 //
-// Setup (outside the repo):
-//   mkdir -p /tmp/ttsnode && npm install --prefix /tmp/ttsnode @andresaya/edge-tts
-// Run from the repository root:
+// Run from the repository root after `npm ci`:
 //   node submission/narrate-demo.mjs
 import {spawnSync} from 'node:child_process';
 import {setDefaultResultOrder} from 'node:dns';
-import {mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync} from 'node:fs';
+import {mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {pathToFileURL} from 'node:url';
+import {EdgeTTS} from '@andresaya/edge-tts';
 
 setDefaultResultOrder('ipv4first');
 const VOICE = 'en-US-AndrewMultilingualNeural';
-const modulePath = process.env.EDGE_TTS_MODULE ?? '/tmp/ttsnode/node_modules/@andresaya/edge-tts/dist/index.js';
-const {EdgeTTS} = await import(pathToFileURL(modulePath).href);
 
 const narration = {
   title: 'Rootmind Night Shift. Six hours of unattended evidence, verified. Sixteen thousand three hundred twenty cases, zero mismatches.',

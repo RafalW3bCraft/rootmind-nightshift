@@ -17,5 +17,8 @@
     "@future-agi/omega-memory": "1.4.2",
     "@future-agi/omega-sdk": "1.4.2",
     "playwright-core": "1.66.0"
+  },
+  "devDependencies": {
+    "@andresaya/edge-tts": "^1.9.2"
   }
 }

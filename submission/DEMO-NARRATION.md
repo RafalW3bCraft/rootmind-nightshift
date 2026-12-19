@@ -9,9 +9,10 @@ real `check-log.mjs` output; nothing is staged or edited.
 - Voice: `en-US-AndrewMultilingualNeural` (Microsoft Edge neural TTS).
 - ElevenLabs was not available in this environment (no configured API key), so the
   narration uses the Edge neural narrator voice via `@andresaya/edge-tts`.
-- Reproduce: `node submission/record-demo.mjs` (writes `demo.mp4` and
-  `demo-segments.json`), then `node submission/narrate-demo.mjs` (adds narration).
-  The TTS package is installed outside the repository at `/tmp/ttsnode`.
+- Reproduce: `npm ci --ignore-scripts`, then `node submission/record-demo.mjs`
+  (writes `demo.mp4` and `demo-segments.json`), then
+  `node submission/narrate-demo.mjs` (adds narration using the
+  `@andresaya/edge-tts` dev dependency).
 
 ## Script and timing
 
