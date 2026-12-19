@@ -125,13 +125,15 @@ same `readGate` with GitHub main lookup).
 
 ## Three verification passes
 
-1. **Functional correctness** — build OK; unit 39/40 (1 documented skip);
-   baseline and candidate suites 40/40 each with zero skips; dashboard Playwright
-   suite 2/2; Omega recovery sample validates; Sonar main gate OK.
+1. **Functional correctness** — build OK; default suite 42 pass / 1 documented
+   skip out of 43; baseline and candidate suites 43/43 each with zero skips;
+   dashboard Playwright suite 2/2; Omega recovery sample validates; Sonar main
+   gate OK.
 2. **Reliability and recovery** — resumed-overnight defect fixed and tested; model
    readiness fails fast; missing evidence → 503 and honest UI; lock exclusivity and
-   atomic exports covered by tests. Live SIGKILL recovery reproduction
-   (`src/shift-recovery.mjs`, `src/recovery.mjs`) blocked on missing Tirion/model.
+   atomic exports covered by tests; malformed evidence logs skipped. Live SIGKILL
+   recovery reproduction (`src/shift-recovery.mjs`, `src/recovery.mjs`) passed in
+   the 2026-12-19 live integration pass (60 s and 37 s).
 3. **Release and submission validation** — clean checkout install/build/tests
    reproducible; CI workflow defined (not yet run on GitHub); Sonar main revision
    verified; docs accurate; live Tirion/Omega/SIGKILL/Kane evidence recorded;

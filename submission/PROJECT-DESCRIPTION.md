@@ -67,7 +67,11 @@ verify that two interfaces agree on real, pinned inputs.
 
 ## Status
 
-Verified locally on 2026-12-19: build OK; 40 tests per suite (baseline and candidate
-checkouts 40/40, zero skips); SonarQube main gate OK at `fc5c3d1`. The six-hour
-overnight evidence and demo video remain pending on the dedicated runner
-environment; see `docs/KNOWN-LIMITATIONS.md`.
+Verified locally on 2026-12-19: build OK; 43 tests (default 42 pass / 1 documented
+skip; baseline and candidate checkouts 43/43, zero skips); SonarQube main gate OK at
+`fc5c3d1`; Tirion/llama.cpp live sample and SIGKILL recovery reproductions passed;
+Kane CLI run 1 passed against the local dashboard. A detached six-hour qualifying
+run (`overnight-2026-12-19`) started at 06:21:36Z on the clean `fc5c3d1` checkout;
+its log will be published after `check-log.mjs` verification. The demo video,
+authorized push/merge and Render deployment remain pending; see
+`docs/KNOWN-LIMITATIONS.md`.

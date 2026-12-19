@@ -9,11 +9,11 @@
 | 5 | Steel `compare bug` → `next one` → `why?` → `verify all` | Dashboard chat | Ready |
 | 6 | Steel Save brief download | Dashboard | Ready |
 | 7 | Gate badge with verified revision | Dashboard header / SonarQube Cloud | Ready (live Sonar) |
-| 8 | Tirion regression prompt + validated permutation | Runner terminal, sample mode | BLOCKED: Tirion + llama.cpp not installed |
-| 9 | Omega workflow nodes and checkpoints | Runner terminal (`node src/shift.mjs ... sample`) | BLOCKED: model server |
-| 10 | SIGKILL recovery reproduction | `SHIFT_SPLIT_MODEL=1 node src/shift-recovery.mjs` | BLOCKED: model server |
-| 11 | Overnight verifier output (`check-log.mjs` with revision) | Runner terminal after 6 h run | BLOCKED: overnight run |
-| 12 | Dashboard showing "Overnight run" label with hours duration | Dashboard after publishing log | BLOCKED: overnight run |
+| 8 | Tirion regression prompt + validated permutation | Runner terminal, sample mode | Verified live 2026-12-19 (warm-up sessions, sample run `tirion: verified`) |
+| 9 | Omega workflow nodes and checkpoints | Runner terminal (`node src/shift.mjs ... sample`) | Verified live 2026-12-19 (8/8 cases, 0 drift, 2 traces) |
+| 10 | SIGKILL recovery reproduction | `SHIFT_SPLIT_MODEL=1 node src/shift-recovery.mjs` | Verified live 2026-12-19 (60 s Omega, 37 s CLI) |
+| 11 | Overnight verifier output (`check-log.mjs` with revision) | Runner terminal after 6 h run | IN PROGRESS: detached run `overnight-2026-12-19` started 06:21:36Z |
+| 12 | Dashboard showing "Overnight run" label with hours duration | Dashboard after publishing log | PENDING: publishes after run verification |
 | 13 | SonarQube Cloud project page, main gate OK, exact analysis revision | sonarcloud.io | Ready after merge/push |
 
 Recording notes: 1280×720 or 1440×900 capture; include terminal font size ≥ 14;

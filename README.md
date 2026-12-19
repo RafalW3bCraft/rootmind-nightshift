@@ -18,7 +18,7 @@ The original target build succeeded. Its suite recorded 135 passes, 7 skips and 
 
 This new MIT project uses [Account Desk](https://github.com/RafalW3bCraft/account-desk) as a separate test target. Its code remains under its own terms. Any candidate changes stay on [the review branch](https://github.com/RafalW3bCraft/account-desk/tree/hackathon/nightshift-2026). No production deployment, account actions or automatic merges.
 
-Development tools include Tirion with local Qwen2.5-Coder via llama.cpp and Codex for planning, integration, review, testing and documentation. This work is in progress. The unattended run and final demo still require verification. Check the gate against the exact main revision.
+Development tools include Tirion with local Qwen2.5-Coder via llama.cpp and Codex for planning, integration, review, testing and documentation. Live sample, SIGKILL recovery and Kane browser QA have been verified locally; the detached overnight run is in progress and its log will be published after `check-log.mjs` verification. The final demo still requires recording. Check the gate against the exact main revision.
 
 ## Project layout
 
@@ -31,7 +31,7 @@ Run commands from the repository root so evidence paths and runner state resolve
 
 ## Rootmind dashboard
 
-Run these commands with Node 24 in the Night Shift repository.
+Run these commands with Node 22.18+ (tested on Node 22 and 24) in the Night Shift repository.
 
 ```sh
 npm ci --ignore-scripts
@@ -73,7 +73,7 @@ Development used ECC guidance for test-first design, API boundaries, browser ver
 
 ## Reproduce the check
 
-Use Linux, Node 22.18+ (tested on Node 24), npm, curl and a trusted local Chromium executable. Check out this project, then run these commands in its root with fresh sibling paths.
+Use Linux, Node 22.18+ (tested on Node 22 and 24), npm, curl and a trusted local Chromium executable. Check out this project, then run these commands in its root with fresh sibling paths.
 
 ```sh
 npm ci --ignore-scripts
