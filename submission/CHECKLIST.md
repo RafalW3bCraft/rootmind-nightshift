@@ -21,9 +21,9 @@ Legend: [x] done and verified · [~] prepared, blocked on external action · [ ]
 | 13 | Feedback form prepared | [x] | `submission/FEEDBACK-DRAFT.md` (do not submit without authorization) |
 | 14 | Registration / submission actions identified | [x] | Hackathon pages listed in project brief; submit via WeMakeDevs Night Shift portal after items 9 and 11. |
 | 15 | Production deployment current | [~] | Render config documented; deploy requires authorized merge + Render action. |
-| 16 | Branch merged / CI green | [~] | `release/production-readiness` committed locally (through `bbbff88` + docs); needs authorized push + PR + merge. CI and branch SonarQube run after push. |
+| 16 | Branch merged / CI green | [~] | `release/production-readiness` committed locally (see `git log`; includes independent-review fixes); needs authorized push + PR + merge. CI and branch SonarQube run after push. |
 | 17 | Kane CLI browser QA | [x] | Run 1 passed 2026-12-19 (`result_code 100`, `success.complete`, session `347cf74f-...`); transcript in `docs/evidence/kane-dashboard-2026-12-19.ndjson`. |
-| 18 | Automated regression suite | [x] | 43 tests: default 42 pass / 1 documented skip; baseline and candidate checkouts 43/43 each; build OK; Playwright dashboard suite passes. |
+| 18 | Automated regression suite | [x] | 44 tests: default 43 pass / 1 documented skip; baseline and candidate checkouts 44/44 each on Node 22 and 24; build OK; Playwright dashboard suite passes. |
 
 ## Event-window note
 

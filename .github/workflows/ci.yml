@@ -39,7 +39,7 @@ jobs:
       - run: node src/build.mjs
       - name: Install the pinned Chromium
         run: |
-          node node_modules/playwright-core/cli.js install chromium
+          node node_modules/playwright-core/cli.js install --with-deps chromium
           echo "CHROMIUM=$(node -e "import('playwright-core').then(m=>console.log(m.chromium.executablePath()))")" >> "$GITHUB_ENV"
       - name: Clone the Account Desk target checkouts
         run: |

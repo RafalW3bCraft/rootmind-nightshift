@@ -14,11 +14,15 @@ const sampleRows=readFileSync('runs/recovery-sample-2026-12-17.jsonl','utf8').tr
 
 function overnightRows({resumed=false,analyst='trace-a',reviewer='trace-r'}={}){
   const size=32;
+  const revision='a'.repeat(40);
   const at=offset=>new Date(Date.parse('2026-12-20T00:00:00.000Z')+offset).toISOString();
   const rows=[{seq:1,at:at(0),name:'start',payload:{
-    mode:'overnight',revision:'a'.repeat(40),baseline,candidate}}];
-  rows.push({seq:2,at:at(1000),name:'preflight',payload:{tirion:'verified'}});
-  if(resumed)rows.push({seq:3,at:at(1500),name:'resume',payload:{mode:'overnight'}});
+    mode:'overnight',revision,baseline,candidate}}];
+  rows.push({seq:rows.length+1,at:at(500),name:'sonar',payload:{
+    project:'RafalW3bCraft_account-desk-nightshift',branch:'main',revision,
+    analysisId:'analysis-1',gate:'Sonar way',status:'OK'}});
+  rows.push({seq:rows.length+1,at:at(1000),name:'preflight',payload:{tirion:'verified'}});
+  if(resumed)rows.push({seq:rows.length+1,at:at(1500),name:'resume',payload:{mode:'overnight'}});
   for(let id=0;id<size;id++){
     const input=scenario(id);
     const ranking=input.issues.filter(issue=>!issue.pull_request).map(issue=>issue.number).slice(0,5);
@@ -26,9 +30,13 @@ function overnightRows({resumed=false,analyst='trace-a',reviewer='trace-r'}={}){
       id,label:input.label,order:input.issues.map(issue=>issue.number),findings:[],
       mobile:ranking,desktop:ranking,mcp:ranking}});
   }
-  rows.push({seq:rows.length+1,at:at(21600*1000-500),name:'batch',payload:{
+  rows.push({seq:rows.length+1,at:at(6000),name:'batch',payload:{
     index:0,size,drift:0,analyst,reviewer}});
-  rows.push({seq:rows.length+1,at:at(21600*1000),name:'finish',payload:{
+  for(let offset=300000;offset<21600000;offset+=290000){
+    rows.push({seq:rows.length+1,at:at(offset),name:'checkpoint',payload:{
+      index:0,phase:'after_superstep',step:0,next:['measure']}});
+  }
+  rows.push({seq:rows.length+1,at:at(21600000),name:'finish',payload:{
     mode:'overnight',batches:1,completed:size,mismatches:0,uninterrupted:!resumed,seconds:21600}});
   return rows;
 }
@@ -54,6 +62,19 @@ test('completed overnight evidence outranks samples and older runs',()=>{
   assert.equal(selectRun([sample,done,interrupted]).file,'first-night.jsonl');
   assert.equal(selectRun([sample,interrupted]).file,'interrupted.jsonl');
   assert.throws(()=>selectRun([]),/No validated/);
+});
+
+test('an unqualified overnight log is labelled honestly and never displaces valid sample evidence',()=>{
+  const qualified=overnightRows();
+  assert.equal(buildReport(qualified,'ok.jsonl').source.qualifying,true);
+  assert.equal(buildReport(qualified,'ok.jsonl').source.label,'Overnight run');
+  const bad=qualified.filter(row=>row.name!=='sonar').map((row,index)=>({...row,seq:index+1}));
+  const sample={file:'recovery-sample-2026-12-17.jsonl',rows:sampleRows,stats:inspectLog(sampleRows)};
+  const unqualified={file:'short.jsonl',rows:bad,stats:inspectLog(bad)};
+  assert.equal(selectRun([sample,unqualified]).file,'recovery-sample-2026-12-17.jsonl');
+  const report=buildReport(bad,'short.jsonl');
+  assert.equal(report.source.qualifying,false);
+  assert.equal(report.source.label,'Unverified overnight attempt');
 });
 
 test('uninterrupted evidence is labelled and described without claiming recovery',()=>{

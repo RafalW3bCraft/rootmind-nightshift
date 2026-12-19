@@ -17,8 +17,8 @@ Tracked separately from submission readiness. Status as of 2026-12-19.
 | Structured operational logs | Done | JSON console lines for checkpoints/persist; events table exported as JSONL. |
 | Health and readiness endpoints | Done | `/healthz` 200; `/api/report` 503 when evidence is unavailable; `/api/gate` reports verified/unverified with revision scope. |
 | Monitoring and failure notifications | Partial | Gate badge + Steel messages + report errors; no external alerting integration. |
-| Report freshness indicators | Done (new) | Source block: file, mode, resumed, startedAt, finishedAt, seconds, label; shown in dashboard stamp, duration and resume note. |
-| Dynamic morning reports | Done | `render()` writes `.state/shift-<id>/report.html`; dashboard selects the newest validated run. |
+| Report freshness indicators | Done (new) | Source block: file, mode, resumed, qualifying, startedAt, finishedAt, seconds, label; shown in dashboard stamp (start–finish range), duration, resume note and raw-log link (source file). |
+| Dynamic morning reports | Done | `render()` writes `.state/shift-<id>/report.html`; dashboard prefers a qualifying uninterrupted overnight run, then a resumed overnight log, then the newest validated sample (unqualified overnight logs are labelled and ranked below valid sample evidence). |
 | Downloadable validated evidence | Done | `runs/<id>.jsonl` validated by `check-log.mjs`; dashboard raw-log link; Steel "Save brief" download. |
 | Automated CI checks | Implemented (new) | `.github/workflows/ci.yml` (Node 22/24 build+test matrix and browser/MCP integration); not yet run on GitHub because the branch is not pushed. |
 | Live model integration | Verified (new) | Tirion 0.5.0.983 + llama.cpp b13494 + Qwen2.5-Coder-1.5B Q4_K_M; warm-up, sample run (`tirion: verified`), live SIGKILL recovery (60 s / 37 s) and Kane CLI run 1 all passed. |

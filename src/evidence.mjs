@@ -1,4 +1,4 @@
-import {inspectLog} from './logreview.mjs';
+import {inspectLog,checkWindow} from './logreview.mjs';
 import {scenario} from './matrix.mjs';
 import {readFileSync,readdirSync} from 'node:fs';
 import {baseline,candidate} from './pins.mjs';
@@ -30,8 +30,18 @@ export function verifiedReplay(rows) {
   return rows.map(validateReplay);
 }
 
+export function overnightQualifies(rows) {
+  try {
+    checkWindow(rows,rows[0]?.payload?.revision);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function buildReport(rows,file=null) {
   const stats=inspectLog(rows);
+  const qualifying=stats.mode==='overnight' && !stats.resumed && overnightQualifies(rows);
   const replay=verifiedReplay(JSON.parse(readFileSync(new URL('../replay.json',import.meta.url),'utf8')));
   const events=rows.map(({name,seq,at,payload})=>({
     name,seq,at,stage:payload.key,action:payload.event,next:payload.next?.[0],caseId:payload.id
@@ -42,23 +52,31 @@ export function buildReport(rows,file=null) {
   }));
   // Describe the actual evidence source so the dashboard never presents a
   // historical sample as a current live result.
+  const label=stats.resumed?'Recovery sample':
+    (stats.mode==='overnight'?(qualifying?'Overnight run':'Unverified overnight attempt'):'Sample run');
   const source={
     file,
     mode:stats.mode,
     resumed:stats.resumed,
+    qualifying,
     startedAt:rows[0].at,
     finishedAt:rows.at(-1).at,
     seconds:Math.round(stats.duration/1000),
-    label:stats.resumed?'Recovery sample':(stats.mode==='overnight'?'Overnight run':'Sample run')
+    label
   };
   return {stats,replay,events,cases,handoffs,baseline,candidate,source};
 }
 
-// Prefer a completed overnight run, then a resumed overnight log, then any
-// validated sample. Newer finishes win ties.
+// Prefer a qualifying uninterrupted overnight run, then a resumed overnight
+// log, then a validated sample. An overnight log that fails the qualifying
+// checks never displaces valid sample evidence. Newer finishes win ties.
 export function selectRun(entries) {
   if(!entries.length)throw new Error('No validated run evidence');
-  const rank=e=>e.stats.mode==='overnight'?(e.stats.resumed?2:3):1;
+  const rank=e=>{
+    if(e.stats.mode!=='overnight')return 1;
+    if(e.stats.resumed)return 2;
+    return (e.qualifying ?? overnightQualifies(e.rows))?3:0;
+  };
   return entries.reduce((best,e)=>
     rank(e)>rank(best)||(rank(e)===rank(best)&&e.rows.at(-1).at>best.rows.at(-1).at)?e:best);
 }
@@ -68,7 +86,9 @@ export function loadReport(directory=new URL('../runs/',import.meta.url)){
   for(const name of readdirSync(directory).filter(name=>name.endsWith('.jsonl')).sort()){
     try{
       const rows=readFileSync(new URL(name,directory),'utf8').trim().split('\n').map(JSON.parse);
-      entries.push({file:name,stats:inspectLog(rows),rows});
+      const stats=inspectLog(rows);
+      const qualifying=stats.mode==='overnight' && !stats.resumed && overnightQualifies(rows);
+      entries.push({file:name,stats,rows,qualifying});
     }catch{/* skip malformed or invalid logs */}
   }
   const best=selectRun(entries);

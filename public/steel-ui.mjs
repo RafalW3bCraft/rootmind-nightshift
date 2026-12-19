@@ -26,7 +26,9 @@ function overview(report,gate) {
   el('inspector').replaceChildren(node('h3','Ranking drift'),
     metric('Original',before+' / '+total),metric('Review branch',after+' / '+total),
     metric(report.stats.resumed?'Resumed run':'Recorded run',unique+' cases'),metric('SonarQube',gate===undefined?'Checking…':gateLabel(gate)),
-    node('p',report.stats.mode==='overnight'?'Controlled tests at 375 and 1280 px. This log is the recorded overnight run.':'Controlled tests at 375 and 1280 px. The short recovery run is separate from the overnight test.'));
+    node('p',report.source?.qualifying?'Controlled tests at 375 and 1280 px. This log is the recorded overnight run.':
+      report.stats.mode==='overnight'?'Controlled tests at 375 and 1280 px. This overnight log does not pass the qualifying checks.':
+      'Controlled tests at 375 and 1280 px. The short recovery run is separate from the overnight test.'));
 }
 function message(body,user=false) {
   const chat=el('conversation');

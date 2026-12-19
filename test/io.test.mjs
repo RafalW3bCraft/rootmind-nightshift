@@ -38,6 +38,8 @@ test('a Tirion proposal must be a novel, bounded issue permutation',()=>{
 test('the Tirion timeout stays bounded but can cover a cold local model',()=>{
   assert.equal(tirionTimeout({}),120000);
   assert.equal(tirionTimeout({SHIFT_TIRION_TIMEOUT_MS:'300000'}),300000);
+  assert.equal(tirionTimeout({SHIFT_TIRION_TIMEOUT_MS:'2147483648'}),2147483647);
+  assert.equal(tirionTimeout({SHIFT_TIRION_TIMEOUT_MS:'1e30'}),2147483647);
   assert.equal(tirionTimeout({SHIFT_TIRION_TIMEOUT_MS:'900'}),120000);
   assert.equal(tirionTimeout({SHIFT_TIRION_TIMEOUT_MS:'nope'}),120000);
   assert.equal(tirionTimeout({SHIFT_TIRION_TIMEOUT_MS:'-5'}),120000);

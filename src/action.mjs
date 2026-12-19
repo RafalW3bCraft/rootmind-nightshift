@@ -5,7 +5,8 @@ const execFile=promisify(execute);
 export function tirionTimeout(env=process.env) {
   const value=Number(env.SHIFT_TIRION_TIMEOUT_MS);
   if(!Number.isFinite(value) || value<1000) return 120000;
-  return Math.floor(value);
+  // Node timers are 32-bit signed; larger values overflow to ~1 ms.
+  return Math.min(Math.floor(value),2**31-1);
 }
 
 export async function requestPlan(finding) {

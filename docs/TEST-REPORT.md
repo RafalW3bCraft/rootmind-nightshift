@@ -1,6 +1,8 @@
 # Test report
 
-Date: 2026-12-19 UTC. Branch `release/production-readiness` at `bbbff88` (after `d7c65b8`).
+Date: 2026-12-19 UTC. Branch `release/production-readiness` (first pass at `c54ce91`;
+regression pass at `bbbff88`; review fixes after `e81d081`). The first table below
+records the historical first pass; the regression table is the current result.
 Runner: Node v22.24.0, npm 10.9.9, Playwright Chromium 1259
 (`~/.cache/ms-playwright/chromium-1259/chrome-linux64/chrome`), Linux (Parrot, 3 cores, 12 GB RAM).
 
@@ -12,7 +14,7 @@ Runner: Node v22.24.0, npm 10.9.9, Playwright Chromium 1259
 | Unit / default env | `npm test` | 40 | 39 | 0 | 1 | Skip: `test/probe.test.mjs` needs `DESK_ROOT`. Dashboard Playwright tests ran (Chromium auto-resolved). |
 | Baseline checkout | `DESK_BEFORE=../desk-before DESK_ROOT=../desk-before DESK_BASELINE=1 npm test` | 40 | 40 | 0 | 0 | Account Desk at `40e94ec`. |
 | Candidate checkout | `DESK_BEFORE=../desk-before DESK_ROOT=../desk-review npm test` | 40 | 40 | 0 | 0 | Account Desk at `57f25a1`. |
-| Overnight verifier | `node --test test/overnight.test.mjs` | 1 | 1 | 0 | 0 | Rejects the resumed sample as overnight proof. |
+| Overnight verifier | `node --test test/overnight.test.mjs` | 3 | 3 | 0 | 0 | Rejects the resumed sample; accepts a valid six-hour log; rejects errors, gaps, short duration and wrong revision (expanded in `bbbff88`). |
 | Log check | `node src/check-log.mjs runs/recovery-sample-2026-12-17.jsonl` | — | OK | — | — | 65,724 ms, resumed, sample, 8 cases, 1 batch, 0 mismatches, 2 traces, Tirion verified. |
 | SonarQube main | `node src/sonar.mjs fc5c3d1066d5f270cc18ebc5d900fdc9ef0f284e` | — | OK | — | — | `Sonar way` passed; analysis `8553ca8b-c12a-4011-902e-ffc6ca0ab3c7` 2026-12-18T18:09:12Z. |
 
@@ -52,13 +54,13 @@ With both local llama.cpp servers running (9931 grammar, 9932 unrestricted):
 | Suite | Command | Tests | Pass | Fail | Skip | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
 | Build | `npm run build` | — | OK | — | — | 8 recovery cases, 32 comparisons |
-| Unit / default env | `CHROMIUM=<chromium> npm test` | 43 | 42 | 0 | 1 | Skip: `test/probe.test.mjs` needs `DESK_ROOT` |
-| Baseline checkout | `DESK_BEFORE=../desk-before DESK_ROOT=../desk-before DESK_BASELINE=1 CHROMIUM=<chromium> npm test` | 43 | 43 | 0 | 0 | Account Desk at `40e94ec` |
-| Candidate checkout | `DESK_BEFORE=../desk-before DESK_ROOT=../desk-review CHROMIUM=<chromium> npm test` | 43 | 43 | 0 | 0 | Account Desk at `57f25a1` |
+| Unit / default env | `CHROMIUM=<chromium> npm test` | 44 | 43 | 0 | 1 | Skip: `test/probe.test.mjs` needs `DESK_ROOT` |
+| Baseline checkout | `DESK_BEFORE=../desk-before DESK_ROOT=../desk-before DESK_BASELINE=1 CHROMIUM=<chromium> npm test` | 44 | 44 | 0 | 0 | Account Desk at `40e94ec` |
+| Candidate checkout | `DESK_BEFORE=../desk-before DESK_ROOT=../desk-review CHROMIUM=<chromium> npm test` | 44 | 44 | 0 | 0 | Account Desk at `57f25a1` |
 | Log check | `node src/check-log.mjs runs/recovery-sample-2026-12-17.jsonl` | — | OK | — | — | 65,724 ms, resumed, 8 cases, 1 batch, 0 mismatches, 2 traces, Tirion verified |
 | SonarQube main | `node src/sonar.mjs fc5c3d1066d5f270cc18ebc5d900fdc9ef0f284e` | — | OK | — | — | `Sonar way passed on the requested main revision` (re-verified 2026-12-19) |
-| Node 24 default env | `PATH=<node24>/bin:$PATH CHROMIUM=<chromium> npm test` | 43 | 42 | 0 | 1 | Node v24.24.0; skip: `probe.test.mjs` needs `DESK_ROOT` |
-| Node 24 candidate checkout | `PATH=<node24>/bin:$PATH DESK_BEFORE=../desk-before DESK_ROOT=../desk-review CHROMIUM=<chromium> npm test` | 43 | 43 | 0 | 0 | Node v24.24.0; build OK |
+| Node 24 default env | `PATH=<node24>/bin:$PATH CHROMIUM=<chromium> npm test` | 44 | 43 | 0 | 1 | Node v24.24.0; skip: `probe.test.mjs` needs `DESK_ROOT` |
+| Node 24 candidate checkout | `PATH=<node24>/bin:$PATH DESK_BEFORE=../desk-before DESK_ROOT=../desk-review CHROMIUM=<chromium> npm test` | 44 | 44 | 0 | 0 | Node v24.24.0; build OK |
 | Report layout / keyboard | `CHROMIUM=<chromium> node src/check-report.mjs .state/shift-first-night/report.html` | — | OK | — | — | Overnight-mode report with gate link; 320/375/768/1280 px, 0 overflow, keyboard disclosure |
 
 Fixes covered by this pass (`bbbff88`):
@@ -128,10 +130,10 @@ same `readGate` with GitHub main lookup).
 
 ## Three verification passes
 
-1. **Functional correctness** — build OK; default suite 42 pass / 1 documented
-   skip out of 43; baseline and candidate suites 43/43 each with zero skips;
+1. **Functional correctness** — build OK; default suite 43 pass / 1 documented
+   skip out of 44; baseline and candidate suites 44/44 each with zero skips;
    dashboard Playwright suite 2/2; Omega recovery sample validates; Sonar main
-   gate OK.
+   gate OK. Independent review findings F-20–F-24 addressed and covered by tests.
 2. **Reliability and recovery** — resumed-overnight defect fixed and tested; model
    readiness fails fast; missing evidence → 503 and honest UI; lock exclusivity and
    atomic exports covered by tests; malformed evidence logs skipped. Live SIGKILL

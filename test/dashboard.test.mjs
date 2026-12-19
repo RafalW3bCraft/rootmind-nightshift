@@ -25,7 +25,10 @@ test('dashboard, Steel chat, evidence views, export and auto-check',{skip:!avail
       await page.goto(url);
       await page.locator('#report').waitFor({state:'visible',timeout:15000});
       // The dashboard states which evidence it is showing, never a fake live result.
-      assert.match(await page.locator('#stamp').textContent(),/(Recovery sample|Sample run|Overnight run)/);
+      const stamp=await page.locator('#stamp').textContent();
+      assert.match(stamp,/(Recovery sample|Sample run|Overnight run|Unverified overnight attempt)/);
+      assert.match(stamp,/\d{2}:\d{2}:\d{2}[–-]\d{2}:\d{2}:\d{2} UTC/);
+      assert.match(await page.locator('#rawLog').textContent(),/Raw log: [a-z0-9-]+\.jsonl/);
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth),0);
       if(mobile){
         // Steel conversation with follow-up context.
@@ -77,7 +80,13 @@ test('missing evidence keeps the dashboard usable with an honest error',{skip:!a
   const server=spawn(process.execPath,['-e',
     'const {pathToFileURL}=require("url");import(pathToFileURL("src/console.mjs").href).then(m=>{const s=m.serve(()=>{throw new Error("missing")});s.listen('+port+',"127.0.0.1");})'
   ],{cwd:process.cwd(),stdio:['ignore','ignore','inherit']});
-  await new Promise(resolve=>setTimeout(resolve,1500));
+  const deadline=Date.now()+10000;
+  while(Date.now()<deadline){
+    try{
+      if((await fetch('http://127.0.0.1:'+port+'/healthz')).ok)break;
+    }catch{/* server still starting */}
+    await new Promise(resolve=>setTimeout(resolve,100));
+  }
   t.after(()=>server.kill('SIGTERM'));
   const browser=await chromium.launch({executablePath:executable});
   t.after(()=>browser.close());

@@ -14,6 +14,16 @@
   the SonarQube gate link rather than the compare link.
 - The HTML morning report states a passing runner gate accurately instead of
   always saying the gate is unverified.
+- The dashboard stamp now shows the evidence start–finish time range (both dates
+  when they differ) and the raw-log link names the source file; the Event-log hint
+  says "No restart was recorded" for uninterrupted runs.
+- `loadReport` requires `checkWindow` to pass before labelling/ranking an overnight
+  log as "Overnight run"; unqualified overnight logs are labelled "Unverified
+  overnight attempt" and never displace valid sample evidence.
+- `tirionTimeout` clamps oversized values to the 32-bit timer limit instead of
+  overflowing to a ~1 ms timeout.
+- CI installs Chromium with `--with-deps`; the missing-evidence dashboard test
+  polls `/healthz` instead of sleeping a fixed interval.
 - Resumed overnight runs can finish: the clean-checkout identity check permits the
   run's own exported `runs/<id>.jsonl` (and `.tmp`) as untracked while still
   rejecting any other untracked or modified file. Resumed logs remain ineligible as
