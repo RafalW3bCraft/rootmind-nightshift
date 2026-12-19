@@ -12,6 +12,11 @@ try {
   console.log('width',width,'overflow',await measure());
   assert.equal(await measure(),0);
   await page.keyboard.press('Tab');
+  // Overnight reports include the SonarQube gate link before the compare link.
+  assert((await page.evaluate(()=>document.activeElement.href)).startsWith('https://'));
+  for(let i=0;i<3&&!(await page.evaluate(()=>document.activeElement.href)).includes('/compare/');i++){
+    await page.keyboard.press('Tab');
+  }
   assert((await page.evaluate(()=>document.activeElement.href)).includes('/compare/'));
   for(let i=0;i<10;i++){
     if(await page.evaluate(()=>document.activeElement.tagName==='SUMMARY'))break;

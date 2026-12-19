@@ -60,7 +60,7 @@ export function render(result,events) {
     <article><h2>Controlled replay</h2>${status(findings(before),findings(controlled))}
     <p>Test issue #41 has unknown ownership. #42 has an owner and #43 is unassigned.</p>
     ${table(before,'Before · '+baseline.slice(0,7))}${table(controlled,'After · '+candidate.slice(0,7))}</article></div>
-    <article class="review"><h2>Awaiting human review</h2><p>SonarQube gate unverified. No merge or deployment.</p>
+    <article class="review"><h2>Awaiting human review</h2><p>${result.gate?.status==='OK' ? 'SonarQube main gate passed for the runner revision. No merge or deployment.' : 'SonarQube gate unverified. No merge or deployment.'}</p>
     <p>Baseline ${link(baseline)} · Candidate ${link(candidate)}</p>
     <details><summary>Run evidence and recovery</summary>
     <p>Reused ${reused.size} completed stages. Recorded ${failures} errors.</p>

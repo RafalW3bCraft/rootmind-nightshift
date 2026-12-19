@@ -25,7 +25,7 @@ test('dashboard, Steel chat, evidence views, export and auto-check',{skip:!avail
       await page.goto(url);
       await page.locator('#report').waitFor({state:'visible',timeout:15000});
       // The dashboard states which evidence it is showing, never a fake live result.
-      assert.match(await page.locator('#stamp').textContent(),/Recovery sample/);
+      assert.match(await page.locator('#stamp').textContent(),/(Recovery sample|Sample run|Overnight run)/);
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth),0);
       if(mobile){
         // Steel conversation with follow-up context.

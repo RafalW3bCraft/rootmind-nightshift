@@ -10,6 +10,10 @@
   provider key when probing a non-local endpoint; the readiness test no longer
   depends on port 9931 being closed, so the suite passes while the model servers
   run.
+- `src/check-report.mjs` handles overnight reports whose first focusable link is
+  the SonarQube gate link rather than the compare link.
+- The HTML morning report states a passing runner gate accurately instead of
+  always saying the gate is unverified.
 - Resumed overnight runs can finish: the clean-checkout identity check permits the
   run's own exported `runs/<id>.jsonl` (and `.tmp`) as untracked while still
   rejecting any other untracked or modified file. Resumed logs remain ineligible as
