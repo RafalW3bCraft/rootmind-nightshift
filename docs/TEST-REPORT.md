@@ -16,9 +16,33 @@ Runner: Node v22.24.0, npm 10.9.9, Playwright Chromium 1259
 | Log check | `node src/check-log.mjs runs/recovery-sample-2026-12-17.jsonl` | — | OK | — | — | 65,724 ms, resumed, sample, 8 cases, 1 batch, 0 mismatches, 2 traces, Tirion verified. |
 | SonarQube main | `node src/sonar.mjs fc5c3d1066d5f270cc18ebc5d900fdc9ef0f284e` | — | OK | — | — | `Sonar way` passed; analysis `8553ca8b-c12a-4011-902e-ffc6ca0ab3c7` 2026-12-18T18:09:12Z. |
 
-Blocked / not executed: Kane CLI (`kane-cli` not installed; requires LambdaTest
-account), live model integration (`tirion` and `llama-server` not installed), CI on
-GitHub (branch not pushed).
+Blocked / not executed at the time of the first pass: Kane CLI (`kane-cli` not
+installed; requires LambdaTest account), live model integration (`tirion` and
+`llama-server` not installed), CI on GitHub (branch not pushed).
+
+## Live integration pass (2026-12-19 UTC, after toolchain install)
+
+Toolchain provisioned: llama.cpp b13494 (official ubuntu-x64 release) with
+Qwen2.5-Coder-1.5B-Instruct Q4_K_M GGUF; grammar-constrained server on 9931,
+unrestricted on 9932; Tirion 0.5.0.983 with `local-qwen` model profile; kane-cli
+0.10.20 authenticated (OAuth, LambdaTest); Playwright Chromium 1259.
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Tirion warm-up prompt (clean checkout `fc5c3d1`) | Pass — 1m37s, valid permutation | session `sess_48b0f54ff4977c94`, checkout left clean |
+| Tirion warm-cache runner prompt | Pass — 58 s, `["unassigned","unknown","assigned"]` | session `sess_df727631461b3ea3` |
+| `node src/shift.mjs example sample` | Pass — exit 0, 8/8 cases, 0 drift, `tirion: verified`, 2 traces | `check-log.mjs` OK; `check-report.mjs` OK at 320/375/768/1280 |
+| `node src/shift-recovery.mjs` (live SIGKILL, Omega batch) | Pass — exit 0, resumed at reviewer, no repeated work | 60 s; "Recovered the native Omega workflow." |
+| `node src/recovery.mjs` (live SIGKILL, CLI workflow) | Pass — exit 0, only reviewer retried | 37 s |
+| Kane CLI run 1 — dashboard load, evidence label, 32 cases, gate badge | Pass — `result_code 100`, `success.complete`, exit 0 | session `347cf74f-1793-496c-963b-b26df1eb0b7f`; 12.68 credits; evidence pack under `~/.testmuai/kaneai/sessions/.../evidence/` |
+
+Kane run note: `KANE_CLI_CHROME_PATH` pointed at the Playwright Chromium 1259
+(Chrome for Testing 160) because no system Google Chrome is installed. Kane
+reported verified "Recovery sample · 17 Dec 2026 · UTC", 32 cases, and
+"SonarQube ✓ Main fc5c3d1" on the local dashboard.
+
+Remaining Kane objectives and the qualifying overnight run results are recorded
+below once executed.
 
 ## Baseline before changes
 

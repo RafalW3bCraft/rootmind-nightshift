@@ -35,6 +35,23 @@ agent call), the remaining work finished, and the log records the interruption.
 (measure/analyst/reviewer), 8 cases, exactly one `resume`, and
 `uninterrupted: false`.
 
+### Live reproduction results (2026-12-19 UTC, clean checkout at `fc5c3d1`)
+
+Toolchain: llama.cpp b13494 (prebuilt ubuntu-x64) with Qwen2.5-Coder-1.5B-Instruct
+Q4_K_M; grammar-constrained server on 9931, unrestricted on 9932; Tirion 0.5.0.983
+with the `local-qwen` model profile on the `llamacpp` provider; Playwright
+Chromium 1259.
+
+| Script | Result | Duration | Evidence |
+| --- | --- | --- | --- |
+| `node src/shift-recovery.mjs` | exit 0 — SIGKILL after analyst checkpoint; restart resumed at reviewer; stages reused; 8 unique cases; one `resume`; `uninterrupted: false`; distinct batch traces | 60 s | stdout: "Recovered the native Omega workflow. No completed probe or analyst repeated." |
+| `node src/recovery.mjs` | exit 0 — SIGKILL at reviewer start; restart reused all completed stages and retried only the reviewer | 37 s | stdout: "Verified recovery. All completed stages reused. Only the interrupted reviewer retried." |
+| `node src/shift.mjs example sample` | exit 0 — preflight `tirion: verified`, Omega checkpoints measure→analyst→reviewer→final, 8/8 cases, 0 drift, 2 distinct traces; `check-report.mjs` passed at 320/375/768/1280 px | 152 s | `runs/example.jsonl` in the runner checkout (not published) |
+
+Tirion warm-up on the clean checkout: 1m37s cold-ish, 58 s warm, 3,409 input
+tokens, output `["unassigned","unknown","assigned"]` — within the 120 s runner
+timeout once the prompt prefix is cached.
+
 ## State and durability model
 
 - Each completed case is inserted into SQLite together with its event in one
