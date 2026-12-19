@@ -1,0 +1,78 @@
+# Test report
+
+Date: 2026-12-19 UTC. Branch `release/production-readiness` at `c54ce91` (+ docs commit).
+Runner: Node v22.24.0, npm 10.9.9, Playwright Chromium 1259
+(`~/.cache/ms-playwright/chromium-1259/chrome-linux64/chrome`), Linux (Parrot, 3 cores, 12 GB RAM).
+
+## Commands and exact results
+
+| Suite | Command | Tests | Pass | Fail | Skip | Notes |
+| --- | --- | --- | --- | --- | --- | --- |
+| Build | `npm run build` | — | OK | — | — | "Checked client, server and evidence for 8 recovery cases and 32 comparisons." |
+| Unit / default env | `npm test` | 40 | 39 | 0 | 1 | Skip: `test/probe.test.mjs` needs `DESK_ROOT`. Dashboard Playwright tests ran (Chromium auto-resolved). |
+| Baseline checkout | `DESK_BEFORE=../desk-before DESK_ROOT=../desk-before DESK_BASELINE=1 npm test` | 40 | 40 | 0 | 0 | Account Desk at `40e94ec`. |
+| Candidate checkout | `DESK_BEFORE=../desk-before DESK_ROOT=../desk-review npm test` | 40 | 40 | 0 | 0 | Account Desk at `57f25a1`. |
+| Overnight verifier | `node --test test/overnight.test.mjs` | 1 | 1 | 0 | 0 | Rejects the resumed sample as overnight proof. |
+| Log check | `node src/check-log.mjs runs/recovery-sample-2026-12-17.jsonl` | — | OK | — | — | 65,724 ms, resumed, sample, 8 cases, 1 batch, 0 mismatches, 2 traces, Tirion verified. |
+| SonarQube main | `node src/sonar.mjs fc5c3d1066d5f270cc18ebc5d900fdc9ef0f284e` | — | OK | — | — | `Sonar way` passed; analysis `8553ca8b-c12a-4011-902e-ffc6ca0ab3c7` 2026-12-18T18:09:12Z. |
+
+Blocked / not executed: Kane CLI (`kane-cli` not installed; requires LambdaTest
+account), live model integration (`tirion` and `llama-server` not installed), CI on
+GitHub (branch not pushed).
+
+## Baseline before changes
+
+`npm ci --ignore-scripts` → 5 packages, 0 vulnerabilities. `npm run build` OK.
+`npm test` → 32 tests, 31 pass, 0 fail, 1 skip (browser probe). Full browser run
+against both Account Desk checkouts → 32/32, 0 skip.
+
+## New regression coverage added
+
+- `test/identity.test.mjs` — overnight permits only its own `runs/<id>.jsonl`
+  (and `.tmp`); rejects other untracked logs and files.
+- `test/model.test.mjs` — `modelReady` probes `/v1/models`; `SHIFT_LOCAL_URL`.
+- `test/io.test.mjs` — `tirionTimeout` default/override/floor/invalid values.
+- `test/evidence.test.mjs` — source metadata, run selection precedence, Steel on
+  uninterrupted overnight logs.
+- `test/dashboard.test.mjs` — Playwright at 375, 390, 768, 1280, 1440 px:
+  report load, source label, no horizontal overflow, Steel compare/next/unsupported,
+  case expansion, timeline + recovery filter, auto-check start/pause scope text,
+  skip-link keyboard focus, `steel-review.md` download, honest error on missing evidence.
+
+## Browser QA evidence (Playwright, local server)
+
+All checks in `test/dashboard.test.mjs` passed against `node src/console.mjs` with
+the published recovery sample. Screenshots were not stored in the repository; rerun
+the suite to reproduce. Viewports covered: 375, 390, 768, 1280, 1440.
+
+| Check | Status |
+| --- | --- |
+| Application initialization / report load | Pass |
+| Desktop and mobile dashboard, no horizontal scroll | Pass (5 viewports) |
+| Steel conversation, suggested flow, follow-up context | Pass |
+| Unsupported request answered honestly (no action) | Pass |
+| Case expansion | Pass |
+| Event timeline + Recovery filter | Pass |
+| Auto-check start/pause and tab-only scope text | Pass |
+| Download / export (`steel-review.md`) | Pass |
+| Keyboard navigation (skip link) | Pass |
+| Missing report handling (503 → honest error, gate "Check unavailable") | Pass |
+| Stale/mismatched deployment revision reporting | Covered by unit tests `test/display.test.mjs`, `test/sonar.test.mjs` |
+| Report refresh / stale gate cache | Covered by `gateCache` 60 s / 10 s logic; unit-tested in `test/display.test.mjs` |
+
+Not run here: live "Verify all" against Sonar through the browser (server-side
+`/api/gate` was reachable via `node src/sonar.mjs`; the dashboard gate path uses the
+same `readGate` with GitHub main lookup).
+
+## Three verification passes
+
+1. **Functional correctness** — build OK; unit 39/40 (1 documented skip);
+   baseline and candidate suites 40/40 each with zero skips; dashboard Playwright
+   suite 2/2; Omega recovery sample validates; Sonar main gate OK.
+2. **Reliability and recovery** — resumed-overnight defect fixed and tested; model
+   readiness fails fast; missing evidence → 503 and honest UI; lock exclusivity and
+   atomic exports covered by tests. Live SIGKILL recovery reproduction
+   (`src/shift-recovery.mjs`, `src/recovery.mjs`) blocked on missing Tirion/model.
+3. **Release and submission validation** — clean checkout install/build/tests
+   reproducible; CI workflow defined; Sonar main revision verified; docs accurate;
+   overnight evidence, Kane CLI and deployment remain blocked as listed above.

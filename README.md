@@ -39,7 +39,7 @@ npm run build
 npm start
 ```
 
-Open http://127.0.0.1:3000. Expand a case to review both browser widths alongside MCP. Choose Event log and filter by Recovery to see where the sample resumed. The dashboard reads a short December 17 recovery log and 32 separate controlled comparisons. It never starts a job or merges code. A missing report returns HTTP 503. The signed-out dashboard needs no account or API key.
+Open http://127.0.0.1:3000. Expand a case to review both browser widths alongside MCP. Choose Event log and filter by Recovery to see where the sample resumed. The dashboard loads the newest validated log in `runs/`, prefers a completed overnight run over the recovery sample, and labels which evidence it is showing, including its source file, start and finish times and total duration. It also presents the 32 separate controlled comparisons. It never starts a job or merges code. A missing report returns HTTP 503. The signed-out dashboard needs no account or API key.
 
 For Render, use a Node web service with the build command `npm ci --ignore-scripts && npm run build`, start command `npm start`, and health check `/healthz`. The public process serves only the UI and read-only endpoints. Keep model credentials and the long-running job off that service. An idle, ephemeral service cannot guarantee an uninterrupted shift.
 
@@ -59,7 +59,7 @@ After setting up both target checkouts, Chromium, Tirion and the two local model
 
 ## Verify the runner
 
-[SonarQube Cloud on main](https://sonarcloud.io/summary/overall?id=RafalW3bCraft_account-desk-nightshift&branch=main) analyzes Night Shift automatically after a push. Account Desk is a separate project. Locally, the dashboard checks the current GitHub main revision. On Render it checks the deployed commit from `RENDER_GIT_COMMIT`. The badge says which revision it checked. Both paths require the same revision on SonarQube main. A deployment behind the latest analysis displays “Check unavailable”. Positive results are cached for up to one minute. After a failed lookup, wait ten seconds and select Refresh to try again. Verify the exact checked-out revision after analysis finishes.
+[SonarQube Cloud on main](https://sonarcloud.io/summary/overall?id=RafalW3bCraft_account-desk-nightshift&branch=main) analyzes Night Shift automatically after a push. [GitHub Actions](.github/workflows/ci.yml) runs the build and test suite on Node 22 and 24 plus a browser and MCP integration job against both Account Desk checkouts. Account Desk is a separate project. Locally, the dashboard checks the current GitHub main revision. On Render it checks the deployed commit from `RENDER_GIT_COMMIT`. The badge says which revision it checked. Both paths require the same revision on SonarQube main. A deployment behind the latest analysis displays “Check unavailable”. Positive results are cached for up to one minute. After a failed lookup, wait ten seconds and select Refresh to try again. Verify the exact checked-out revision after analysis finishes.
 
 ```sh
 node src/sonar.mjs "$(git rev-parse HEAD)"
@@ -115,7 +115,7 @@ When the controlled fixture exposes ranking drift, Tirion is asked for a differe
 
 ### Limits and disclosure
 
-The basic CLI is a single-snapshot diagnostic. Run names are local to a workspace. Use trusted, unmodified target checkouts. The fingerprints cover the six relevant source files, not an entire Git history. The analyst and reviewer use Omega Core with separate traced calls and a journaled handoff. The local model sometimes mistakes identifiers for scores, so narrative output stays private. Tirion generated module and test drafts. Codex corrected invalid output, integrated the code, built the test harness and reviewed the measurements. Playwright, Chromium and FFmpeg support verification and recording.
+The basic CLI is a single-snapshot diagnostic. Run names are local to a workspace. Use trusted, unmodified target checkouts. The fingerprints cover the six relevant source files, not an entire Git history. The analyst and reviewer use Omega Core with separate traced calls and a journaled handoff. The local model sometimes mistakes identifiers for scores, so narrative output stays private. Tirion generated module and test drafts. Codex corrected invalid output, integrated the code, built the test harness and reviewed the measurements. Playwright, Chromium and FFmpeg support verification and recording. The public dashboard labels its evidence source: a historical recovery sample, a resumed run or a completed overnight run, each with its own file, timestamps and duration.
 
 ## Run a longer shift
 
@@ -131,7 +131,7 @@ The sample tests eight controlled inputs. Each includes a pull request and seven
 
 Omega runs a measure tool, an analyst and a reviewer in sequence. The analyst sees counts. The reviewer sees those counts and the analyst's response. Neither agent can edit files or merge changes. The runner records a trace for each agent, checkpoints after each workflow step and journals tool calls. SQLite commits each completed comparison and its event together. A retry fetches only unfinished cases. The recovery command kills a fresh sample process after the analyst checkpoint and asserts that the restarted reviewer finishes without a second measurement or analysis.
 
-A separate continuous run needs a dedicated, persistent Linux machine with a local model and a fresh, clean main checkout at origin/main. Run the command below only when the machine can stay awake for the entire job. The runner targets 365 minutes of continuous comparison after preflight, in batches of 32. It never sleeps to extend the run. It stops early with an error if it exhausts the finite input set. A failed preflight requires review. Do not use a resumed run as uninterrupted evidence.
+A separate continuous run needs a dedicated, persistent Linux machine with a local model and a fresh, clean main checkout at origin/main. Run the command below only when the machine can stay awake for the entire job. The runner targets 365 minutes of continuous comparison after preflight, in batches of 32. It never sleeps to extend the run. It stops early with an error if it exhausts the finite input set. A failed preflight requires review. Do not use a resumed run as uninterrupted evidence: a resumed overnight run can finish its remaining work, but `check-log.mjs` with a revision still rejects any log containing a resume event.
 
 ```sh
 node src/shift.mjs first-night overnight
@@ -166,7 +166,7 @@ Export `SHIFT_SPLIT_MODEL=1` in the test terminal. Tirion chooses among four inp
 
 Keep Tirion's home and configuration in an owner-only directory. On a shared mount, check the actual permissions after creating the directory. If the mount grants write access to other users, put the private configuration under your own home directory instead.
 
-On a cold two-core runner the first local prompt took about 125 seconds. Rootmind allows 120 seconds for the regression request. With the local servers running and Tirion configured for port 9931, try a separate recommendation prompt from the clean checkout before launching the shift.
+On a cold two-core runner the first local prompt took about 125 seconds. Rootmind allows 120 seconds for the regression request by default; export `SHIFT_TIRION_TIMEOUT_MS=300000` when the first prompt may be slower. Overnight preflight also probes the model server and stops early when it is unreachable. Set `SHIFT_LOCAL_URL` to override the default local endpoint. With the local servers running and Tirion configured for port 9931, try a separate recommendation prompt from the clean checkout before launching the shift.
 
 ```sh
 TIRION_OFFLINE=1 tirion --mode build --instructions-file regression.md \

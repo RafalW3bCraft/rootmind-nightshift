@@ -1,0 +1,73 @@
+# Rootmind Night Shift — project description
+
+**Which issue needs a maintainer first?** RootMind Night Shift checks whether
+Account Desk's public browser interface and its MCP handoff recommend the same next
+step when they see the same GitHub data — and produces auditable evidence either
+way.
+
+## The problem
+
+Maintainers increasingly rely on AI-facing MCP tools alongside web UIs. When the
+two disagree about what to work on first, trust in both drops and triage silently
+drifts. Existing dashboards report what an app displays; they do not continuously
+verify that two interfaces agree on real, pinned inputs.
+
+## What it does
+
+- **Measured comparison, not opinion.** For each controlled input, the runner
+  drives Account Desk's real `docs/index.html` in Chromium at 375 px and 1280 px
+  and calls its real `live/mcp.js` `project_handoff` RPC against the same snapshot.
+  It compares top-five ordering, top source link, membership, pull-request
+  filtering and stale-export blocking.
+- **A real finding.** On the pinned baseline (`40e94ec`), a test issue with
+  *unknown* ownership ranked above an explicitly unassigned issue in the browser
+  while MCP ranked the explicitly unassigned issue first. The review branch
+  (`57f25a1`) matches MCP in all 32 replayed controlled cases; the original
+  differed in all 32.
+- **Tirion in the loop.** When drift is measured, Tirion (local Qwen2.5-Coder via
+  llama.cpp) designs a new test ordering. Rootmind accepts only an exact
+  permutation and replays it through both interfaces — model output is never
+  executed or merged.
+- **Omega orchestration.** Each batch of 32 cases runs through the native
+  `@future-agi/omega-core` workflow: `measure` tool → `analyst` agent → `reviewer`
+  agent → `final`, with a distinct trace per agent, checkpoint after every node and
+  SQLite durability per case.
+- **SonarQube verification.** Before an overnight run, the runner requires the
+  exact checked-out revision to have passed the default `Sonar way` gate on main
+  and passes that receipt to the Omega agents. The public dashboard shows which
+  revision it verified (deployed commit on Render, GitHub main locally).
+- **Crash recovery.** A SIGKILL after the analyst checkpoint resumes at the
+  reviewer without repeating completed measurement or analysis; published sample
+  covers 65.724 s, 8 unique cases, two distinct traces.
+- **Honest public dashboard.** Steel is an evidence-backed assistant (deterministic
+  intent matching, no model) that recomputes rankings from the published evidence,
+  traces the recovery sequence, reports the gate and exports a Markdown brief. It
+  labels the evidence source — recovery sample, sample run or completed overnight
+  run — with file, timestamps and duration. Auto-check refreshes report and gate in
+  the tab; it never starts the private runner.
+
+## Why it is trustworthy
+
+- Pinned target checkouts by file fingerprint; a changed digest stops reuse.
+- Every case ID is reproducible from `scenario(id)`; the verifier recomputes all
+  inputs and rejects unreported drift.
+- Public log exports only ranking fields, case IDs, checkpoint states and trace
+  IDs — no titles, users, raw API responses, credentials or model prose.
+- The public service is read-only with no credentials; the studio is local-only.
+- Nothing is merged or deployed automatically; every change awaits human review.
+
+## AI development tools used (disclosed)
+
+- **Tirion** (primary coding tool for the event): generated module and test
+  drafts; integrated in the runner as the regression test designer.
+- **Omega**: agent orchestration inside the product.
+- **Claude Code / ECC guidance**: planning, audit, regression tests, dashboard
+  hardening and verification in this release iteration.
+- Earlier iterations used Codex for integration and review (per README history).
+
+## Status
+
+Verified locally on 2026-12-19: build OK; 40 tests per suite (baseline and candidate
+checkouts 40/40, zero skips); SonarQube main gate OK at `fc5c3d1`. The six-hour
+overnight evidence and demo video remain pending on the dedicated runner
+environment; see `docs/KNOWN-LIMITATIONS.md`.

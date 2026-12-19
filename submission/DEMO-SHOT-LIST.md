@@ -1,0 +1,20 @@
+# Demo shot list
+
+| # | Shot | Source | Status |
+| --- | --- | --- | --- |
+| 1 | Public dashboard hero, source stamp, duration | `https://rootmind.cv/` or local `npm start` | Ready (sample evidence) |
+| 2 | 32-case chart, 32 → 0 | Dashboard hero | Ready |
+| 3 | Case 322528 expanded: Original 375/1280, Review, MCP | Dashboard Cases tab | Ready |
+| 4 | Event log filtered to Recovery: SIGKILL gap, resume, reuse | Dashboard Event log | Ready |
+| 5 | Steel `compare bug` → `next one` → `why?` → `verify all` | Dashboard chat | Ready |
+| 6 | Steel Save brief download | Dashboard | Ready |
+| 7 | Gate badge with verified revision | Dashboard header / SonarQube Cloud | Ready (live Sonar) |
+| 8 | Tirion regression prompt + validated permutation | Runner terminal, sample mode | BLOCKED: Tirion + llama.cpp not installed |
+| 9 | Omega workflow nodes and checkpoints | Runner terminal (`node src/shift.mjs ... sample`) | BLOCKED: model server |
+| 10 | SIGKILL recovery reproduction | `SHIFT_SPLIT_MODEL=1 node src/shift-recovery.mjs` | BLOCKED: model server |
+| 11 | Overnight verifier output (`check-log.mjs` with revision) | Runner terminal after 6 h run | BLOCKED: overnight run |
+| 12 | Dashboard showing "Overnight run" label with hours duration | Dashboard after publishing log | BLOCKED: overnight run |
+| 13 | SonarQube Cloud project page, main gate OK, exact analysis revision | sonarcloud.io | Ready after merge/push |
+
+Recording notes: 1280×720 or 1440×900 capture; include terminal font size ≥ 14;
+show timestamps and revision identifiers; never edit outputs; no mock footage.
