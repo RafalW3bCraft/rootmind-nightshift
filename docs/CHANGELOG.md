@@ -4,6 +4,12 @@
 
 ### Fixed
 
+- `loadReport` skips malformed or empty `runs/*.jsonl` files instead of crashing
+  the dashboard, while still loading valid evidence.
+- `modelReady` reports an unreachable model server consistently and sends a
+  provider key when probing a non-local endpoint; the readiness test no longer
+  depends on port 9931 being closed, so the suite passes while the model servers
+  run.
 - Resumed overnight runs can finish: the clean-checkout identity check permits the
   run's own exported `runs/<id>.jsonl` (and `.tmp`) as untracked while still
   rejecting any other untracked or modified file. Resumed logs remain ineligible as
@@ -33,8 +39,11 @@
   integration job using pinned Playwright Chromium and both Account Desk checkouts.
 - `test/dashboard.test.mjs`: Playwright regression coverage for the dashboard at
   375/390/768/1280/1440 px.
-- `test/evidence.test.mjs`, plus new cases in `test/identity.test.mjs`,
-  `test/model.test.mjs`, `test/io.test.mjs`.
+- `test/evidence.test.mjs` (including malformed-log skipping), plus new cases in
+  `test/identity.test.mjs`, `test/model.test.mjs`, `test/io.test.mjs` and positive
+  plus negative `checkWindow` cases in `test/overnight.test.mjs`.
+- `docs/evidence/kane-dashboard-2026-12-19.ndjson`: authentic Kane CLI run 1
+  transcript.
 - `docs/` (architecture, audit, plan, test report, production readiness,
   deployment, recovery, limitations) and `submission/` package.
 

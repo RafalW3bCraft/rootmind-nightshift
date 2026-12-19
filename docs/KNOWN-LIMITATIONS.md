@@ -2,11 +2,13 @@
 
 ## Evidence and eligibility
 
-- **No qualifying six-hour overnight log exists yet.** Published evidence is the
-  65.724 s recovery sample (8 cases, 1 batch) and the 32-case controlled replay.
+- **No qualifying six-hour overnight log is published yet.** Published evidence is
+  the 65.724 s recovery sample (8 cases, 1 batch) and the 32-case controlled replay.
   The overnight runner targets 365 minutes of comparison after preflight and enforces
-  the event window (2026-12-16T18:31Z to 2026-12-23T18:29Z). It cannot be run in this
-  workspace because `tirion` and `llama-server` are not installed.
+  the event window (2026-12-16T18:31Z to 2026-12-23T18:29Z). A detached qualifying
+  run (`overnight-2026-12-19`) started 2026-12-19T06:21:36Z on the clean `fc5c3d1`
+  checkout in `~/Desktop/nightshift-runner`; it is published only after it completes
+  and `check-log.mjs` verifies it with the runner revision.
 - A consistent log alone cannot prove absence of human intervention; the 5-minute
   gap threshold is a project safeguard, and SonarQube is never certified by the log.
 - The 365-minute loop is bounded by the 322,560-case input space; it stops with an
@@ -14,16 +16,20 @@
 
 ## Tooling
 
-- **Kane CLI** is not installed and has not been run. Browser QA here uses Playwright
-  (`test/dashboard.test.mjs`, `test/check-report.mjs`), which is committed and
-  reproducible. Kane requires a LambdaTest account/credentials.
-- **Tirion and the local model** are not present in this environment; model
-  integration, live sample runs and the crash-recovery scripts are unverified here.
+- **Kane CLI** is installed (0.10.20, OAuth/LambdaTest) and run 1 passed against the
+  local dashboard (session `347cf74f-...`; transcript in `docs/evidence/`). Browser
+  QA also uses committed Playwright coverage (`test/dashboard.test.mjs`,
+  `src/check-report.mjs`). Further Kane runs consume LambdaTest credits.
+- **Tirion and the local model** are installed and verified live: Tirion 0.5.0.983
+  with `local-qwen`, llama.cpp b13494 with Qwen2.5-Coder-1.5B-Instruct Q4_K_M on
+  9931 (grammar) and 9932 (unrestricted). Model output still needs the documented
+  validation bounds.
 - **NVIDIA NIM** adapter has not been verified live and requires explicit quota
   confirmation; default remains local.
 - **SonarQube** verified for `main` at `fc5c3d1`. Commits on
   `release/production-readiness` are not analyzed until pushed and merged.
-- **GitHub Actions CI** is defined but has not executed on GitHub yet.
+- **GitHub Actions CI** is defined but has not executed on GitHub yet (branch not
+  pushed).
 
 ## Operating model
 

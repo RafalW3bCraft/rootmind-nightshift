@@ -1,6 +1,6 @@
 # Test report
 
-Date: 2026-12-19 UTC. Branch `release/production-readiness` at `c54ce91` (+ docs commit).
+Date: 2026-12-19 UTC. Branch `release/production-readiness` at `bbbff88` (after `d7c65b8`).
 Runner: Node v22.24.0, npm 10.9.9, Playwright Chromium 1259
 (`~/.cache/ms-playwright/chromium-1259/chrome-linux64/chrome`), Linux (Parrot, 3 cores, 12 GB RAM).
 
@@ -16,9 +16,10 @@ Runner: Node v22.24.0, npm 10.9.9, Playwright Chromium 1259
 | Log check | `node src/check-log.mjs runs/recovery-sample-2026-12-17.jsonl` | — | OK | — | — | 65,724 ms, resumed, sample, 8 cases, 1 batch, 0 mismatches, 2 traces, Tirion verified. |
 | SonarQube main | `node src/sonar.mjs fc5c3d1066d5f270cc18ebc5d900fdc9ef0f284e` | — | OK | — | — | `Sonar way` passed; analysis `8553ca8b-c12a-4011-902e-ffc6ca0ab3c7` 2026-12-18T18:09:12Z. |
 
-Blocked / not executed at the time of the first pass: Kane CLI (`kane-cli` not
-installed; requires LambdaTest account), live model integration (`tirion` and
-`llama-server` not installed), CI on GitHub (branch not pushed).
+Blocked / not executed at the time of the first pass (since resolved for Kane CLI
+and live model integration): Kane CLI (`kane-cli` not installed; requires
+LambdaTest account), live model integration (`tirion` and `llama-server` not
+installed), CI on GitHub (branch not pushed; still not exercised on GitHub).
 
 ## Live integration pass (2026-12-19 UTC, after toolchain install)
 
@@ -43,6 +44,40 @@ reported verified "Recovery sample · 17 Dec 2026 · UTC", 32 cases, and
 
 Remaining Kane objectives and the qualifying overnight run results are recorded
 below once executed.
+
+## Regression pass after fixes (2026-12-19 UTC, branch `bbbff88`)
+
+With both local llama.cpp servers running (9931 grammar, 9932 unrestricted):
+
+| Suite | Command | Tests | Pass | Fail | Skip | Notes |
+| --- | --- | --- | --- | --- | --- | --- |
+| Build | `npm run build` | — | OK | — | — | 8 recovery cases, 32 comparisons |
+| Unit / default env | `CHROMIUM=<chromium> npm test` | 43 | 42 | 0 | 1 | Skip: `test/probe.test.mjs` needs `DESK_ROOT` |
+| Baseline checkout | `DESK_BEFORE=../desk-before DESK_ROOT=../desk-before DESK_BASELINE=1 CHROMIUM=<chromium> npm test` | 43 | 43 | 0 | 0 | Account Desk at `40e94ec` |
+| Candidate checkout | `DESK_BEFORE=../desk-before DESK_ROOT=../desk-review CHROMIUM=<chromium> npm test` | 43 | 43 | 0 | 0 | Account Desk at `57f25a1` |
+| Log check | `node src/check-log.mjs runs/recovery-sample-2026-12-17.jsonl` | — | OK | — | — | 65,724 ms, resumed, 8 cases, 1 batch, 0 mismatches, 2 traces, Tirion verified |
+| SonarQube main | `node src/sonar.mjs fc5c3d1066d5f270cc18ebc5d900fdc9ef0f284e` | — | OK | — | — | `Sonar way passed on the requested main revision` (re-verified 2026-12-19) |
+
+Fixes covered by this pass (`bbbff88`):
+
+- `test/model.test.mjs` failed whenever port 9931 was live; it now reserves a
+  closed ephemeral port for the rejection case and matches the error message.
+- `modelReady` reports an unreachable endpoint consistently and sends the provider
+  key when probing a non-local endpoint.
+- `loadReport` now parses inside its try block, so malformed or empty
+  `runs/*.jsonl` files are skipped while valid runs still load.
+- `test/overnight.test.mjs` now accepts a synthetic uninterrupted six-hour log and
+  rejects errors, gaps, short duration and wrong revision.
+
+### Qualifying overnight run
+
+An initial attempt (`first-night`) was terminated at batch 14 when the launching
+session's process group was torn down (llama servers exited at the same moment;
+Node reported an unsettled top-level await). It is not evidence. A fresh detached
+run `overnight-2026-12-19` was started at 2026-12-19T06:21:36Z on the clean
+`~/Desktop/nightshift-runner` checkout (`fc5c3d1`, `main` == `origin/main`). Its
+preflight passed with `tirion: verified` and the Sonar gate receipt. Results will
+be added here only after `check-log.mjs` verifies the completed log.
 
 ## Baseline before changes
 
@@ -98,5 +133,7 @@ same `readGate` with GitHub main lookup).
    atomic exports covered by tests. Live SIGKILL recovery reproduction
    (`src/shift-recovery.mjs`, `src/recovery.mjs`) blocked on missing Tirion/model.
 3. **Release and submission validation** — clean checkout install/build/tests
-   reproducible; CI workflow defined; Sonar main revision verified; docs accurate;
-   overnight evidence, Kane CLI and deployment remain blocked as listed above.
+   reproducible; CI workflow defined (not yet run on GitHub); Sonar main revision
+   verified; docs accurate; live Tirion/Omega/SIGKILL/Kane evidence recorded;
+   qualifying overnight run in progress; deployment and push/merge remain blocked
+   on authorization as listed above.

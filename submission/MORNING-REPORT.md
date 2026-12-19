@@ -19,11 +19,15 @@
 
 ## Qualifying overnight run
 
-Not yet executed. Required next step on the dedicated runner machine:
+In progress. A detached run `overnight-2026-12-19` started at 2026-12-19T06:21:36Z
+on the clean runner checkout `~/Desktop/nightshift-runner` at `fc5c3d1`
+(`main` == `origin/main`). Preflight passed with `tirion: verified` and the Sonar
+gate receipt. An earlier attempt (`first-night`) was terminated externally at batch
+14 when the launching session's process group ended; it is not evidence. After the
+detached run completes:
 
 ```sh
-node src/shift.mjs first-night overnight
-node src/check-log.mjs runs/first-night.jsonl "$RUNNER_SHA"
+node src/check-log.mjs runs/overnight-2026-12-19.jsonl fc5c3d1066d5f270cc18ebc5d900fdc9ef0f284e
 ```
 
 This file will be replaced with the verified overnight totals (start, finish,

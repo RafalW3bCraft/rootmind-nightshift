@@ -20,7 +20,9 @@ Tracked separately from submission readiness. Status as of 2026-12-19.
 | Report freshness indicators | Done (new) | Source block: file, mode, resumed, startedAt, finishedAt, seconds, label; shown in dashboard stamp, duration and resume note. |
 | Dynamic morning reports | Done | `render()` writes `.state/shift-<id>/report.html`; dashboard selects the newest validated run. |
 | Downloadable validated evidence | Done | `runs/<id>.jsonl` validated by `check-log.mjs`; dashboard raw-log link; Steel "Save brief" download. |
-| Automated CI checks | Implemented (new) | `.github/workflows/ci.yml`; not yet run on GitHub. |
+| Automated CI checks | Implemented (new) | `.github/workflows/ci.yml` (Node 22/24 build+test matrix and browser/MCP integration); not yet run on GitHub because the branch is not pushed. |
+| Live model integration | Verified (new) | Tirion 0.5.0.983 + llama.cpp b13494 + Qwen2.5-Coder-1.5B Q4_K_M; warm-up, sample run (`tirion: verified`), live SIGKILL recovery (60 s / 37 s) and Kane CLI run 1 all passed. |
+| Crash recovery | Verified (new) | Live `shift-recovery.mjs` and `recovery.mjs` reproductions passed; published recovery sample validates. |
 | Repeatable deployment configuration | Done | README Render section + `docs/DEPLOYMENT.md`. |
 | Backup and recovery documentation | Done | `docs/RECOVERY.md`. |
 | Rollback procedures | Done | `docs/DEPLOYMENT.md`. |
@@ -35,4 +37,7 @@ authorized merge + Render deploy + live smoke test).
 
 **NO-GO for claiming full unattended-run production readiness** until the qualifying
 overnight run executes on an authorized persistent machine with Tirion/llama.cpp and
-passes `check-log.mjs <log> <runner-sha>`.
+passes `check-log.mjs <log> <runner-sha>`. The detached run
+`overnight-2026-12-19` started 2026-12-19T06:21:36Z on the clean `fc5c3d1` checkout
+with a passing preflight (`tirion: verified`, Sonar gate OK); verification and
+publication are pending completion.

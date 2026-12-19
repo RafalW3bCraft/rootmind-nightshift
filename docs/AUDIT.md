@@ -30,10 +30,34 @@ Date: 2026-12-19 UTC. Baseline inspected: `main` at `fc5c3d1066d5f270cc18ebc5d90
 | F-08 | Confirmed design | Steel | Public Steel uses predefined intent-based responses in the browser, not a model. | `public/steel-core.mjs` `intent()`/`respond()`; README and `index.html` copy | Deliberate: public dashboard has no model credentials. | **ACCURATE AS DISCLOSED** — UI says "Evidence assistant", README states it does not call a model. No simulated AI claims found. |
 | F-09 | Confirmed design | Auto-check | Auto-check repeats every 3–4 h only while the tab is open. | `public/steel-ui.mjs` `scheduleChecks` | Browser-only scheduler. | **ACCURATE AS DISCLOSED** — UI text "Checks run in this tab only", README explains; does not start the Omega runner. |
 | F-10 | Confirmed limitation | Runner | No persistent background worker; the overnight run requires a dedicated machine running `node src/shift.mjs <id> overnight`. | `src/shift.mjs`, `src/sweep.mjs` | Architecture choice; public Render service is read-only and ephemeral. | **DOCUMENTED** — `docs/PRODUCTION-READINESS.md`, `docs/KNOWN-LIMITATIONS.md`. Not required to change for the hackathon; it is the documented operating model. |
-| F-11 | Confirmed | Evidence | Published evidence covers a 65.724 s recovery sample (8 cases, 1 batch, 2 distinct traces, Tirion verified); 32-case replay; overnight target 365 min. | `node src/check-log.mjs runs/recovery-sample-2026-12-17.jsonl`; `replay.json` length 32; `src/sweep.mjs` `duration=365*60*1000` | Overnight run not yet executed. | **BLOCKED** — needs Tirion + local llama.cpp model server + a 6 h uninterrupted machine. Not fabricated. |
+| F-11 | Confirmed | Evidence | Published evidence covers a 65.724 s recovery sample (8 cases, 1 batch, 2 distinct traces, Tirion verified); 32-case replay; overnight target 365 min. | `node src/check-log.mjs runs/recovery-sample-2026-12-17.jsonl`; `replay.json` length 32; `src/sweep.mjs` `duration=365*60*1000` | Overnight run requires 6 h uninterrupted execution on a clean main checkout. | **IN PROGRESS** — detached qualifying run `overnight-2026-12-19` started 2026-12-19T06:21:36Z on the clean `fc5c3d1` checkout; preflight passed (`tirion: verified`, Sonar gate OK). Verification and publication follow completion. Not fabricated. |
 | F-12 | Confirmed | Runner | Hackathon event-window restrictions are enforced in code. | `src/sweep.mjs` `deadline=2026-12-23T18:29:00Z`, start gate `2026-12-16T18:31:00Z`; `src/logreview.mjs` `checkWindow` | Eligibility rules. | **BY DESIGN** — window still open on 2026-12-19; an overnight run must start before ~2026-12-23T12:24Z to fit 365 min. |
-| F-13 | Environment | Tooling | `kane-cli`, `tirion`, `llama-server` are not installed in this workspace. | `command -v` checks | Tools not provisioned here. | **BLOCKED** — Kane CLI requires an external LambdaTest account/credentials; Tirion + llama.cpp require downloads (~1 GB model) and a 6 h machine commitment. Playwright used for browser QA instead. |
-| F-14 | Verified | SonarQube | Main gate verified for `fc5c3d1`: `Sonar way`, OK, analysis `8553ca8b-...` 2026-12-18T18:09:12Z. | `node src/sonar.mjs <sha>` exit 0; analysis API | — | **VERIFIED** for main. Branch commits not yet analyzed (not pushed). |
+| F-13 | Environment | Tooling | `kane-cli`, `tirion`, `llama-server` are not installed in this workspace. | `command -v` checks | Tools not provisioned here. | **RESOLVED** — provisioned 2026-12-19: llama.cpp b13494 + Qwen2.5-Coder-1.5B-Instruct Q4_K_M on 9931 (grammar) and 9932 (unrestricted); Tirion 0.5.0.983 (`local-qwen` profile); kane-cli 0.10.20 authenticated. Live sample, SIGKILL recovery and Kane run all passed (see `docs/TEST-REPORT.md`, `docs/RECOVERY.md`, `docs/evidence/`). |
+| F-14 | Verified | SonarQube | Main gate verified for `fc5c3d1`: `Sonar way`, OK, analysis `8553ca8b-...` 2026-12-18T18:09:12Z. | `node src/sonar.mjs <sha>` exit 0; analysis API | — | **VERIFIED** for main (re-verified 2026-12-19). Branch commits not yet analyzed (not pushed). |
+| F-15 | P2 | Tests | `test/model.test.mjs` assumed port 9931 was closed, so the suite failed whenever the local model server was running (as it must be for live runs). | `test/model.test.mjs:21`; failure observed with llama-server live on 9931 | Test asserted on the environment instead of a controlled endpoint. | **VERIFIED** — test reserves and releases an ephemeral port for the rejection case; `modelReady` now reports unreachable servers consistently and forwards a provider key when configured. Commit `bbbff88`. |
+| F-16 | P2 | Dashboard | `loadReport` parsed each `runs/*.jsonl` outside its try/catch, so one malformed log crashed the whole dashboard instead of being skipped. | `src/evidence.mjs` | Read/parse sat before the validation try block. | **VERIFIED** — parse and validation share the try block; malformed/empty logs are skipped while valid runs still load. Test in `test/evidence.test.mjs`. Commit `bbbff88`. |
+| F-17 | P2 | Verifier | The overnight verifier only had a negative test (rejecting the resumed sample), not a positive six-hour acceptance case or gap/error rejection cases. | `test/overnight.test.mjs` | Coverage gap. | **VERIFIED** — tests cover a valid uninterrupted six-hour log and rejection of errors, gaps, short duration and wrong revision. Commit `bbbff88`. |
+
+## Live verification pass (2026-12-19 UTC)
+
+- Provisioned the full local toolchain listed under F-13 and ran the documented
+  Tirion warm-up on the clean runner checkout (1m37s cold, 58 s warm, 2m54s on a
+  fresh server; valid permutation each time; checkout stayed clean).
+- `node src/shift.mjs example sample` on the clean checkout: exit 0, 8/8 cases,
+  0 drift, `tirion: verified`, 2 distinct traces; `check-log.mjs` and
+  `check-report.mjs` passed.
+- `node src/shift-recovery.mjs` (live SIGKILL after analyst checkpoint, Omega
+  workflow): exit 0 in 60 s, resumed at reviewer, no repeated work.
+  `node src/recovery.mjs` (live SIGKILL, CLI workflow): exit 0 in 37 s, only the
+  reviewer retried.
+- Kane CLI run 1 against the local dashboard: `result_code 100`,
+  `success.complete`, exit 0, session `347cf74f-1793-496c-963b-b26df1eb0b7f`
+  (raw transcript preserved at `docs/evidence/kane-dashboard-2026-12-19.ndjson`).
+- A first overnight attempt (`first-night`) was interrupted at batch 14 when the
+  launching session's process group was torn down; it never completed and is not
+  evidence. Because a resumed run cannot qualify as uninterrupted evidence, a fresh
+  detached run `overnight-2026-12-19` was started at 2026-12-19T06:21:36Z on the
+  same clean `fc5c3d1` checkout (HEAD == `origin/main`, branch `main`, clean tree).
 
 ## Notes on correctness reviewed without change
 
