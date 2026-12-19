@@ -115,8 +115,8 @@ Final verification with `runs/overnight-2026-12-19.jsonl` published:
 | Kane CLI run 3 | `kane-cli run --agent --headless --url http://127.0.0.1:3000 ...` | — | OK | — | — | `result_code 100`, `success.complete`, exit 0; session `fb44597d-2628-45dc-b6d1-4d9147100d38`; verified overnight label, 6 h 7 m 14 s, 16,320 cases, 0 differences, gate `Main fc5c3d1`, Steel `verify all` reply |
 | Kane CLI attempts 1–2 | same dashboard | — | — | automation misstep / wrong expected duration | — | Attempt 1 asserted the stamp without scrolling; attempt 2 caught a documentation rounding error (dashboard shows 6 h 7 m 14 s). Both transcripts preserved under `docs/evidence/`; no product defect. |
 | Demo capture | `CHROMIUM=<chromium> node submission/record-demo.mjs` then `node submission/narrate-demo.mjs` | — | OK | — | — | 4 real segments, narrated 62.48 s → `submission/demo.mp4`; voice `en-US-AndrewMultilingualNeural` (ElevenLabs key unavailable) |
-| GitHub Actions on main | runs `50489476539`, `50489840666` | — | OK | — | — | All jobs passed: Build/test Node 22, Node 24, Browser+MCP integration |
-| SonarQube main (`1c89c98`) | `node src/sonar.mjs 1c89c98644b4bf8ec99ee64751b2732a8fbdf4cf` | — | OK | — | — | `Sonar way passed`; analysis `2988c87f-...`; 0 open issues after fixing `javascript:S4036` and `javascript:S8786` |
+| GitHub Actions on main | runs `50489476539`, `50489840666`, `50491111461`, `50491320102` | — | OK | — | — | All jobs passed: Build/test Node 22, Node 24, Browser+MCP integration |
+| SonarQube main (`360ddc4`) | `node src/sonar.mjs 360ddc4f8690fe9e371dff538e8be30aa0a100fd` | — | OK | — | — | `Sonar way passed`; analysis `c2e4c6fe-...`; 0 open issues after fixing `javascript:S4036` and `javascript:S8786` |
 | Controlled replay | `node src/compare.mjs 322528 32` | 32 | 32 | 0 | 0 | Baseline differed in 32/32; review branch 0/32; case 322528 MCP order `6,4,7,3,2` |
 | Submission links | `curl -L` on rootmind.cv, GitHub repo, SonarCloud main | — | 200 | — | — | All three resolve; live `rootmind.cv` `/healthz` 200, `/api/mode` local:false, `/api/gate` verified deployment revision `fc5c3d1` |
 

@@ -37,9 +37,14 @@
 - **GitHub Actions CI** is defined but has not executed on GitHub yet (branch not
   pushed).
 - **Render deployment of the release branch** has not been performed; live
-  `rootmind.cv` serves the previous main (`fc5c3d1`, sample evidence). Updating it
-  requires authorized merge and a Render deploy, followed by the `/healthz`,
-  `/api/report`, `/api/gate` smoke test.
+  `rootmind.cv` serves the previous main (`fc5c3d1`, sample evidence) and its gate
+  badge shows "Check unavailable" until the service deploys `360ddc4`. No Render
+  dashboard/API credentials are available in this environment; deploy, then run
+  the `/healthz`, `/api/report`, `/api/gate` smoke test.
+- **WeMakeDevs portal submission and feedback form** are blocked on authentication:
+  the Register/Submit and feedback pages require a signed-in WeMakeDevs account,
+  and no browser session or credentials exist in this environment. All submission
+  artifacts are ready in `submission/`.
 - **Demo capture** is automated and silent (`submission/record-demo.mjs`); human
   narration or approval remains optional.
 

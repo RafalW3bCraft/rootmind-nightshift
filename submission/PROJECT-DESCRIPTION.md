@@ -75,7 +75,7 @@ published overnight evidence). The six-hour qualifying run
 `overnight-2026-12-19` completed at 12:28:50Z on the clean `fc5c3d1` checkout
 (16,320 cases, 510 batches, 0 mismatches, 1,020 traces, 6 h 7 m, uninterrupted) and
 passed `check-log.mjs`; it is published at `runs/overnight-2026-12-19.jsonl`.
-The release branch was merged into `main` and pushed (`1c89c98`); GitHub Actions
+The release branch was merged into `main` and pushed (`360ddc4`); GitHub Actions
 passed on Node 22, Node 24 and browser+MCP integration, and SonarQube Cloud's
 `Sonar way` gate passes on `main` with 0 open issues. The 62.48 s narrated demo is
 at `submission/demo.mp4`. Render deployment of the merged revision and the portal

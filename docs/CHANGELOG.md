@@ -22,6 +22,9 @@
   overnight attempt" and never displace valid sample evidence.
 - `tirionTimeout` clamps oversized values to the 32-bit timer limit instead of
   overflowing to a ~1 ms timeout.
+- Narration uses `@andresaya/edge-tts` as a dev dependency with a static import
+  (fixes SonarQube `javascript:S5443`); ffmpeg/ffprobe use fixed `/usr/bin` paths
+  (fixes `javascript:S4036`); URL trimming avoids regex backtracking (`S8786`).
 - CI installs Chromium with `--with-deps`; the missing-evidence dashboard test
   polls `/healthz` instead of sleeping a fixed interval.
 - Resumed overnight runs can finish: the clean-checkout identity check permits the
