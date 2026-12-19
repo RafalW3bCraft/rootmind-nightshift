@@ -18,7 +18,7 @@ The original target build succeeded. Its suite recorded 135 passes, 7 skips and 
 
 This new MIT project uses [Account Desk](https://github.com/RafalW3bCraft/account-desk) as a separate test target. Its code remains under its own terms. Any candidate changes stay on [the review branch](https://github.com/RafalW3bCraft/account-desk/tree/hackathon/nightshift-2026). No production deployment, account actions or automatic merges.
 
-Development tools include Tirion with local Qwen2.5-Coder via llama.cpp and Codex for planning, integration, review, testing and documentation. Live sample, SIGKILL recovery and Kane browser QA have been verified locally; the detached overnight run is in progress and its log will be published after `check-log.mjs` verification. The final demo still requires recording. Check the gate against the exact main revision.
+Development tools include Tirion with local Qwen2.5-Coder via llama.cpp and Codex for planning, integration, review, testing and documentation. Live sample, SIGKILL recovery and Kane browser QA have been verified locally, and the six-hour overnight run (`runs/overnight-2026-12-19.jsonl`, 16,320 cases, 510 batches, 6 h 7 m, uninterrupted) passed `check-log.mjs` against the original runner revision. Check the gate against the exact main revision.
 
 ## Project layout
 
@@ -137,13 +137,13 @@ A separate continuous run needs a dedicated, persistent Linux machine with a loc
 node src/shift.mjs first-night overnight
 ```
 
-Keep the private database and agent output in .state/. See runs/first-night.jsonl for ordered public events and .state/shift-first-night/report.html for the local report. Inspect the log before publication. Each case ID is reproducible with scenario(id) from src/matrix.mjs. The input space has 322,560 distinct combinations. This is a capacity bound. Only rows in the actual log count as tested. Checkpoint records identify the next node and batch records contain both agent trace IDs. GitHub credentials, raw API responses and model prose are excluded from the exported log.
+Keep the private database and agent output in .state/. The verified run is published at runs/overnight-2026-12-19.jsonl (private report in .state/shift-overnight-2026-12-19/report.html). Inspect the log before publication. Each case ID is reproducible with scenario(id) from src/matrix.mjs. The input space has 322,560 distinct combinations. This is a capacity bound. Only rows in the actual log count as tested. Checkpoint records identify the next node and batch records contain both agent trace IDs. GitHub credentials, raw API responses and model prose are excluded from the exported log.
 
 ### Inspect the evidence
 
 ```sh
 node src/check-log.mjs runs/example.jsonl
-node src/check-log.mjs runs/first-night.jsonl "$(git rev-parse HEAD)"
+node src/check-log.mjs runs/overnight-2026-12-19.jsonl fc5c3d1066d5f270cc18ebc5d900fdc9ef0f284e
 node src/compare.mjs 322528 32
 ```
 

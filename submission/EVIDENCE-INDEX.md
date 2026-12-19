@@ -13,9 +13,13 @@
 | Live Tirion/Omega sample run | clean checkout `fc5c3d1` (prior pass) | `node src/shift.mjs example sample`; documented in `docs/RECOVERY.md` |
 | Live SIGKILL recovery (Omega + CLI) | `docs/RECOVERY.md` | `node src/shift-recovery.mjs` (60 s), `node src/recovery.mjs` (37 s) |
 | Kane CLI run 1 transcript | `docs/evidence/kane-dashboard-2026-12-19.ndjson` | session `347cf74f-1793-496c-963b-b26df1eb0b7f`; `kane-cli` evidence pack |
+| Kane CLI overnight-evidence transcript | `docs/evidence/kane-overnight-2026-12-19.ndjson` | session `fb44597d-2628-45dc-b6d1-4d9147100d38`; `result_code 100`, `success.complete` |
+| Kane CLI attempt transcripts | `docs/evidence/kane-overnight-attempt-1-2026-12-19.ndjson`, `...attempt-2...` | automation misstep / duration-expectation correction; no product defect |
+| Demo video (48.28 s real capture) | `submission/demo.mp4` | `CHROMIUM=<chromium> node submission/record-demo.mjs` |
 | Overnight verifier positive/negative tests | `test/overnight.test.mjs` | `node --test test/overnight.test.mjs` |
 | CI workflow | `.github/workflows/ci.yml` | GitHub Actions after authorized push |
 | Test results | `docs/TEST-REPORT.md` | Re-run commands |
 | Audit findings | `docs/AUDIT.md` | — |
-| Overnight qualifying log | `runs/overnight-2026-12-19.jsonl` | **In progress** — started 2026-12-19T06:21:36Z; verify with `node src/check-log.mjs runs/overnight-2026-12-19.jsonl fc5c3d1...` after completion |
+| Overnight qualifying log | `runs/overnight-2026-12-19.jsonl` | `node src/check-log.mjs runs/overnight-2026-12-19.jsonl fc5c3d1066d5f270cc18ebc5d900fdc9ef0f284e` → exit 0; 16,320 cases, 510 batches, 6 h 7 m, uninterrupted, `tirion: verified` |
+| Overnight local report | `.state/shift-overnight-2026-12-19/report.html` (runner checkout) | `CHROMIUM=<chromium> node src/check-report.mjs <path>` → passed 320/375/768/1280 px |
 | Demo video | — | **Not yet recorded** — script in `submission/DEMO-SCRIPT.md` |

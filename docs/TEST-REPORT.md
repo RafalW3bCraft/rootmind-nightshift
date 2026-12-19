@@ -10,7 +10,7 @@ Runner: Node v22.24.0, npm 10.9.9, Playwright Chromium 1259
 
 | Suite | Command | Tests | Pass | Fail | Skip | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
-| Build | `npm run build` | — | OK | — | — | "Checked client, server and evidence for 8 recovery cases and 32 comparisons." |
+| Build | `npm run build` | — | OK | — | — | "Checked client, server and evidence for 8 cases and 32 comparisons." |
 | Unit / default env | `npm test` | 40 | 39 | 0 | 1 | Skip: `test/probe.test.mjs` needs `DESK_ROOT`. Dashboard Playwright tests ran (Chromium auto-resolved). |
 | Baseline checkout | `DESK_BEFORE=../desk-before DESK_ROOT=../desk-before DESK_BASELINE=1 npm test` | 40 | 40 | 0 | 0 | Account Desk at `40e94ec`. |
 | Candidate checkout | `DESK_BEFORE=../desk-before DESK_ROOT=../desk-review npm test` | 40 | 40 | 0 | 0 | Account Desk at `57f25a1`. |
@@ -74,15 +74,47 @@ Fixes covered by this pass (`bbbff88`):
 - `test/overnight.test.mjs` now accepts a synthetic uninterrupted six-hour log and
   rejects errors, gaps, short duration and wrong revision.
 
-### Qualifying overnight run
+### Qualifying overnight run — VERIFIED
 
 An initial attempt (`first-night`) was terminated at batch 14 when the launching
 session's process group was torn down (llama servers exited at the same moment;
 Node reported an unsettled top-level await). It is not evidence. A fresh detached
 run `overnight-2026-12-19` was started at 2026-12-19T06:21:36Z on the clean
 `~/Desktop/nightshift-runner` checkout (`fc5c3d1`, `main` == `origin/main`). Its
-preflight passed with `tirion: verified` and the Sonar gate receipt. Results will
-be added here only after `check-log.mjs` verifies the completed log.
+preflight passed with `tirion: verified` and the Sonar gate receipt.
+
+The run completed at 2026-12-19T12:28:50.728Z and passed verification:
+
+| Check | Result |
+| --- | --- |
+| `node src/check-log.mjs runs/overnight-2026-12-19.jsonl fc5c3d1066d5f270cc18ebc5d900fdc9ef0f284e` | exit 0 |
+| Session window | 2026-12-19T06:21:36.100Z → 12:28:50.728Z (22,034,628 ms; 21,945 s comparison loop) |
+| Batches / cases | 510 batches of 32 / 16,320 unique cases |
+| Mismatches / drift | 0 |
+| Agent traces | 1,020 distinct (analyst + reviewer per batch) |
+| Max gap | 145,478 ms (under the 5-minute threshold) |
+| Resumed / uninterrupted | false / true |
+| Tirion | `verified`; Sonar gate `8553ca8b-c12a-4011-902e-ffc6ca0ab3c7` on `fc5c3d1` |
+| `node src/check-report.mjs .state/shift-overnight-2026-12-19/report.html` | exit 0 at 320/375/768/1280 px, 0 overflow, keyboard disclosure |
+| Published | `runs/overnight-2026-12-19.jsonl`; dashboard selects it as "Overnight run" |
+
+Release-branch live re-verification after the review fixes (2026-12-19, with the
+two llama.cpp servers and Tirion live): `node src/shift.mjs example sample` exit 0
+(8/8 cases, 0 drift, `tirion: verified`, 11 s comparison loop), `check-log.mjs` and
+`check-report.mjs` passed; `node src/shift-recovery.mjs` exit 0 (native Omega
+SIGKILL recovery, no repeated work); `node src/recovery.mjs` exit 0 (CLI recovery,
+only reviewer retried).
+
+Final verification with `runs/overnight-2026-12-19.jsonl` published:
+
+| Suite | Command | Tests | Pass | Fail | Skip | Notes |
+| --- | --- | --- | --- | --- | --- | --- |
+| Build | `npm run build` | — | OK | — | — | "Checked client, server and evidence for 16320 cases and 32 comparisons." |
+| Unit / default env | `CHROMIUM=<chromium> npm test` | 44 | 43 | 0 | 1 | Dashboard test runs against "Overnight run" evidence |
+| Candidate checkout | `DESK_BEFORE=../desk-before DESK_ROOT=../desk-review CHROMIUM=<chromium> npm test` | 44 | 44 | 0 | 0 | `test/steel.test.mjs` pinned to the recovery sample so it is independent of `runs/` contents |
+| Kane CLI run 3 | `kane-cli run --agent --headless --url http://127.0.0.1:3000 ...` | — | OK | — | — | `result_code 100`, `success.complete`, exit 0; session `fb44597d-2628-45dc-b6d1-4d9147100d38`; verified overnight label, 6 h 7 m 14 s, 16,320 cases, 0 differences, gate `Main fc5c3d1`, Steel `verify all` reply |
+| Kane CLI attempts 1–2 | same dashboard | — | — | automation misstep / wrong expected duration | — | Attempt 1 asserted the stamp without scrolling; attempt 2 caught a documentation rounding error (dashboard shows 6 h 7 m 14 s). Both transcripts preserved under `docs/evidence/`; no product defect. |
+| Demo capture | `CHROMIUM=<chromium> node submission/record-demo.mjs` | — | OK | — | — | 4 real segments, 48.28 s → `submission/demo.mp4` |
 
 ## Baseline before changes
 

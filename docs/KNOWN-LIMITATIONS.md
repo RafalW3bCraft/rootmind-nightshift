@@ -2,13 +2,19 @@
 
 ## Evidence and eligibility
 
-- **No qualifying six-hour overnight log is published yet.** Published evidence is
-  the 65.724 s recovery sample (8 cases, 1 batch) and the 32-case controlled replay.
-  The overnight runner targets 365 minutes of comparison after preflight and enforces
-  the event window (2026-12-16T18:31Z to 2026-12-23T18:29Z). A detached qualifying
-  run (`overnight-2026-12-19`) started 2026-12-19T06:21:36Z on the clean `fc5c3d1`
-  checkout in `~/Desktop/nightshift-runner`; it is published only after it completes
-  and `check-log.mjs` verifies it with the runner revision.
+- **Qualifying six-hour evidence exists:** `runs/overnight-2026-12-19.jsonl`
+  completed on 2026-12-19T12:28:50Z from the clean `fc5c3d1` runner checkout
+  (`~/Desktop/nightshift-runner`, `main` == `origin/main`): 16,320 cases, 510
+  batches, 0 mismatches, 1,020 distinct traces, 6 h 7 m total, max gap 2 m 25 s,
+  uninterrupted, `tirion: verified`, Sonar gate for `fc5c3d1`. It passed
+  `check-log.mjs runs/overnight-2026-12-19.jsonl fc5c3d1...`.
+- The qualifying run used the original `fc5c3d1` runner SHA, which predates the
+  release-branch fixes (configurable Tirion timeout, model-readiness preflight,
+  resumed-run allowlist). The cold-start risk was handled with a documented warm-up;
+  the branch fixes are covered by tests and the later live sample/recovery pass.
+- Published evidence also includes the 65.724 s recovery sample (8 cases, 1 batch)
+  and the 32-case controlled replay. The overnight runner enforces the event window
+  (2026-12-16T18:31Z to 2026-12-23T18:29Z).
 - A consistent log alone cannot prove absence of human intervention; the 5-minute
   gap threshold is a project safeguard, and SonarQube is never certified by the log.
 - The 365-minute loop is bounded by the 322,560-case input space; it stops with an
@@ -30,6 +36,10 @@
   `release/production-readiness` are not analyzed until pushed and merged.
 - **GitHub Actions CI** is defined but has not executed on GitHub yet (branch not
   pushed).
+- **Render deployment** has not been performed; it requires authorized merge and a
+  Render deploy, followed by the `/healthz`, `/api/report`, `/api/gate` smoke test.
+- **Demo capture** is automated and silent (`submission/record-demo.mjs`); human
+  narration or approval remains optional.
 
 ## Operating model
 

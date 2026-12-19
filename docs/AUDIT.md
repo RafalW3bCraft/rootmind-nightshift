@@ -30,7 +30,7 @@ Date: 2026-12-19 UTC. Baseline inspected: `main` at `fc5c3d1066d5f270cc18ebc5d90
 | F-08 | Confirmed design | Steel | Public Steel uses predefined intent-based responses in the browser, not a model. | `public/steel-core.mjs` `intent()`/`respond()`; README and `index.html` copy | Deliberate: public dashboard has no model credentials. | **ACCURATE AS DISCLOSED** — UI says "Evidence assistant", README states it does not call a model. No simulated AI claims found. |
 | F-09 | Confirmed design | Auto-check | Auto-check repeats every 3–4 h only while the tab is open. | `public/steel-ui.mjs` `scheduleChecks` | Browser-only scheduler. | **ACCURATE AS DISCLOSED** — UI text "Checks run in this tab only", README explains; does not start the Omega runner. |
 | F-10 | Confirmed limitation | Runner | No persistent background worker; the overnight run requires a dedicated machine running `node src/shift.mjs <id> overnight`. | `src/shift.mjs`, `src/sweep.mjs` | Architecture choice; public Render service is read-only and ephemeral. | **DOCUMENTED** — `docs/PRODUCTION-READINESS.md`, `docs/KNOWN-LIMITATIONS.md`. Not required to change for the hackathon; it is the documented operating model. |
-| F-11 | Confirmed | Evidence | Published evidence covers a 65.724 s recovery sample (8 cases, 1 batch, 2 distinct traces, Tirion verified); 32-case replay; overnight target 365 min. | `node src/check-log.mjs runs/recovery-sample-2026-12-17.jsonl`; `replay.json` length 32; `src/sweep.mjs` `duration=365*60*1000` | Overnight run requires 6 h uninterrupted execution on a clean main checkout. | **IN PROGRESS** — detached qualifying run `overnight-2026-12-19` started 2026-12-19T06:21:36Z on the clean `fc5c3d1` checkout; preflight passed (`tirion: verified`, Sonar gate OK). Verification and publication follow completion. Not fabricated. |
+| F-11 | Confirmed | Evidence | Published evidence covers a 65.724 s recovery sample (8 cases, 1 batch, 2 distinct traces, Tirion verified); 32-case replay; overnight target 365 min. | `node src/check-log.mjs runs/overnight-2026-12-19.jsonl fc5c3d1066d5f270cc18ebc5d900fdc9ef0f284e` exit 0; `replay.json` length 32; `src/sweep.mjs` `duration=365*60*1000` | Overnight run requires 6 h uninterrupted execution on a clean main checkout. | **VERIFIED** — `overnight-2026-12-19` completed 2026-12-19T12:28:50.728Z on clean `fc5c3d1`: 16,320 cases, 510 batches, 0 mismatches, 1,020 traces, 6 h 7 m duration, max gap 2 m 25 s, uninterrupted, `tirion: verified`, Sonar receipt `8553ca8b-...` for `fc5c3d1`. Published at `runs/overnight-2026-12-19.jsonl`. |
 | F-12 | Confirmed | Runner | Hackathon event-window restrictions are enforced in code. | `src/sweep.mjs` `deadline=2026-12-23T18:29:00Z`, start gate `2026-12-16T18:31:00Z`; `src/logreview.mjs` `checkWindow` | Eligibility rules. | **BY DESIGN** — window still open on 2026-12-19; an overnight run must start before ~2026-12-23T12:24Z to fit 365 min. |
 | F-13 | Environment | Tooling | `kane-cli`, `tirion`, `llama-server` are not installed in this workspace. | `command -v` checks | Tools not provisioned here. | **RESOLVED** — provisioned 2026-12-19: llama.cpp b13494 + Qwen2.5-Coder-1.5B-Instruct Q4_K_M on 9931 (grammar) and 9932 (unrestricted); Tirion 0.5.0.983 (`local-qwen` profile); kane-cli 0.10.20 authenticated. Live sample, SIGKILL recovery and Kane run all passed (see `docs/TEST-REPORT.md`, `docs/RECOVERY.md`, `docs/evidence/`). |
 | F-14 | Verified | SonarQube | Main gate verified for `fc5c3d1`: `Sonar way`, OK, analysis `8553ca8b-...` 2026-12-18T18:09:12Z. | `node src/sonar.mjs <sha>` exit 0; analysis API | — | **VERIFIED** for main (re-verified 2026-12-19). Branch commits not yet analyzed (not pushed). |
@@ -65,6 +65,26 @@ Date: 2026-12-19 UTC. Baseline inspected: `main` at `fc5c3d1066d5f270cc18ebc5d90
   evidence. Because a resumed run cannot qualify as uninterrupted evidence, a fresh
   detached run `overnight-2026-12-19` was started at 2026-12-19T06:21:36Z on the
   same clean `fc5c3d1` checkout (HEAD == `origin/main`, branch `main`, clean tree).
+- `overnight-2026-12-19` finished at 2026-12-19T12:28:50.728Z: 510 batches, 16,320
+  unique cases, 0 mismatches, 1,020 distinct agent traces, 22,034,628 ms total
+  (21,945 s comparison loop), max gap 145,478 ms, uninterrupted, `tirion: verified`,
+  Sonar gate `8553ca8b-c12a-4011-902e-ffc6ca0ab3c7` on `fc5c3d1`. `check-log.mjs`
+  with revision `fc5c3d1` passed; `check-report.mjs` passed at 320/375/768/1280 px;
+  the log is published at `runs/overnight-2026-12-19.jsonl` and the dashboard now
+  selects and labels it "Overnight run".
+- Release-branch live re-verification after the review fixes: `node src/shift.mjs
+  example sample` exit 0 (8/8 cases, 0 drift, `tirion: verified`),
+  `node src/shift-recovery.mjs` exit 0 (native Omega SIGKILL recovery), and
+  `node src/recovery.mjs` exit 0 (CLI SIGKILL recovery).
+- Kane CLI run 3 against the published overnight evidence passed (`result_code
+  100`, `success.complete`, session `fb44597d-...`; transcript in `docs/evidence/`),
+  confirming the "Overnight run" stamp, 6 h 7 m 14 s duration, 16,320 cases, 0
+  differences, gate `Main fc5c3d1` and Steel's `verify all` reply. Two earlier
+  attempts (assertion without scrolling; documentation duration rounded to 15 s
+  instead of the displayed 14 s) were automation/expectation issues; docs corrected
+  and all transcripts preserved.
+- `submission/demo.mp4` recorded from the real dashboard, recovery sample and
+  `check-log.mjs` output (48.28 s, 4 segments).
 
 ## Notes on correctness reviewed without change
 

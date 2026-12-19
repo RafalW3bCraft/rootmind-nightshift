@@ -1,10 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {loadReport} from '../src/evidence.mjs';
+import {readFileSync} from 'node:fs';
+import {buildReport} from '../src/evidence.mjs';
 import {intent,auditRows,verifyRecovery,respond} from '../public/steel-core.mjs';
 import {serve} from '../src/console.mjs';
 
-const report=loadReport();
+// Pin the recovery sample so these tests do not change when an overnight log
+// is published to runs/.
+const sampleRows=readFileSync('runs/recovery-sample-2026-12-17.jsonl','utf8').trim().split('\n').map(JSON.parse);
+const report=buildReport(sampleRows,'recovery-sample-2026-12-17.jsonl');
 const ask=(q,last)=>respond(q,report,null,last);
 test('Steel recomputes both widths and rejects absent evidence',()=>{
   const quick=auditRows(report.replay);

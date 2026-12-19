@@ -32,12 +32,17 @@ Tracked separately from submission readiness. Status as of 2026-12-19.
 ## Overall production status
 
 **GO for the read-only public dashboard** (build, tests, browser QA, graceful
-shutdown, dynamic evidence labels verified locally; deployment itself still requires
-authorized merge + Render deploy + live smoke test).
+shutdown, dynamic evidence labels verified locally with the published overnight
+log; deployment itself still requires authorized merge + Render deploy + live smoke
+test).
 
-**NO-GO for claiming full unattended-run production readiness** until the qualifying
-overnight run executes on an authorized persistent machine with Tirion/llama.cpp and
-passes `check-log.mjs <log> <runner-sha>`. The detached run
-`overnight-2026-12-19` started 2026-12-19T06:21:36Z on the clean `fc5c3d1` checkout
-with a passing preflight (`tirion: verified`, Sonar gate OK); verification and
-publication are pending completion.
+**Qualifying unattended run: VERIFIED** — `overnight-2026-12-19` completed on the
+clean `fc5c3d1` checkout (16,320 cases, 510 batches, 0 mismatches, 1,020 traces,
+6 h 7 m, max gap 2 m 25 s, uninterrupted, `tirion: verified`, Sonar receipt for
+`fc5c3d1`) and passed `check-log.mjs runs/overnight-2026-12-19.jsonl fc5c3d1...`.
+The published dashboard now labels it "Overnight run".
+
+Remaining release blockers are external authorizations, not code or evidence:
+push/PR/merge to `main` (CI + branch SonarQube run after push), Render deploy +
+live smoke test, final narration/approval of the demo capture, and feedback form
+submission.

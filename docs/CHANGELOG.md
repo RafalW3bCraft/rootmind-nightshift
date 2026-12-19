@@ -49,6 +49,11 @@
 
 ### Added
 
+- `runs/overnight-2026-12-19.jsonl`: verified six-hour qualifying run on clean
+  `fc5c3d1` — 16,320 cases, 510 batches, 0 mismatches, 1,020 traces, 6 h 7 m,
+  max gap 2 m 25 s, uninterrupted, `tirion: verified`, Sonar gate receipt.
+- `submission/record-demo.mjs` and `submission/demo.mp4`: real-capture demo from
+  the live dashboard, recovery sample and verifier output.
 - `.github/workflows/ci.yml`: Node 22/24 build+test matrix and a browser+MCP
   integration job using pinned Playwright Chromium and both Account Desk checkouts.
 - `test/dashboard.test.mjs`: Playwright regression coverage for the dashboard at

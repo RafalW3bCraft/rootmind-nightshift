@@ -1,8 +1,9 @@
 # Demo script (≤ 3 minutes)
 
 All footage must come from real runs. Do not stage outputs or present the recovery
-sample as the six-hour run. Items marked [PENDING] require the completed overnight
-run and publication; live sample and recovery footage were verified on 2026-12-19.
+sample as the six-hour run. The overnight run completed and was verified on
+2026-12-19; `submission/record-demo.mjs` records a real-capture screen demo to
+`submission/demo.mp4` (silent; narration optional).
 
 ## 0:00–0:20 — Problem
 
@@ -11,8 +12,9 @@ MCP tool their agent calls. When they disagree about which issue comes first, bo
 lose trust. Night Shift measures that disagreement continuously and turns it into
 evidence a maintainer can review."
 
-Show: `https://rootmind.cv/` loading the Morning report; point at the source label
-("Recovery sample · 17 Dec 2026 · 02:40:38 UTC" or "Overnight run · …").
+Show: `https://rootmind.cv/` or the local dashboard loading the Morning report;
+point at the source label ("Overnight run · 19 Dec 2026 · 06:21:36–12:28:50 UTC",
+duration 6 h 7 m 14 s, raw log `overnight-2026-12-19.jsonl`).
 
 ## 0:20–0:50 — The finding
 
@@ -57,10 +59,11 @@ six-hour run."
 
 ## 2:25–2:50 — Six-hour evidence and gate
 
-[PENDING overnight completion] Show `node src/check-log.mjs runs/overnight-2026-12-19.jsonl fc5c3d1066d5f270cc18ebc5d900fdc9ef0f284e` output:
-uninterrupted, ≥ 6 hours, max gap, 32-case batches, Sonar receipt for the runner
-revision. Show the dashboard now labelled "Overnight run" with duration in hours.
-Show the SonarQube badge "✓ Main/Deployed <sha>".
+[Verified 2026-12-19] Show `node src/check-log.mjs runs/overnight-2026-12-19.jsonl fc5c3d1066d5f270cc18ebc5d900fdc9ef0f284e` output:
+exit 0, uninterrupted, 16,320 cases, 510 batches, 0 mismatches, 1,020 traces,
+22,034,628 ms duration, max gap 145,478 ms, `tirion: verified`, Sonar receipt for
+the runner revision. Show the dashboard labelled "Overnight run" with duration
+6 h 7 m 14 s. Show the SonarQube badge "✓ Main fc5c3d1".
 
 ## 2:50–3:00 — Trust and close
 

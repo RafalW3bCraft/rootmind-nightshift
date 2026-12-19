@@ -12,8 +12,8 @@
 | 8 | Tirion regression prompt + validated permutation | Runner terminal, sample mode | Verified live 2026-12-19 (warm-up sessions, sample run `tirion: verified`) |
 | 9 | Omega workflow nodes and checkpoints | Runner terminal (`node src/shift.mjs ... sample`) | Verified live 2026-12-19 (8/8 cases, 0 drift, 2 traces) |
 | 10 | SIGKILL recovery reproduction | `SHIFT_SPLIT_MODEL=1 node src/shift-recovery.mjs` | Verified live 2026-12-19 (60 s Omega, 37 s CLI) |
-| 11 | Overnight verifier output (`check-log.mjs` with revision) | Runner terminal after 6 h run | IN PROGRESS: detached run `overnight-2026-12-19` started 06:21:36Z |
-| 12 | Dashboard showing "Overnight run" label with hours duration | Dashboard after publishing log | PENDING: publishes after run verification |
+| 11 | Overnight verifier output (`check-log.mjs` with revision) | Runner terminal after 6 h run | Verified 2026-12-19: exit 0, 16,320 cases, 510 batches, 6 h 7 m, uninterrupted |
+| 12 | Dashboard showing "Overnight run" label with hours duration | Dashboard after publishing log | Verified 2026-12-19: `Overnight run · 19 Dec 2026 · 06:21:36–12:28:50 UTC`, 6 h 7 m 14 s |
 | 13 | SonarQube Cloud project page, main gate OK, exact analysis revision | sonarcloud.io | Ready after merge/push |
 
 Recording notes: 1280×720 or 1440×900 capture; include terminal font size ≥ 14;

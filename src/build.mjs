@@ -14,4 +14,4 @@ for(const name of ['index.html','console.css','steel.css']){
   if(!readFileSync(join(root,'public',name),'utf8').trim())throw new Error('Missing '+name);
 }
 const report=loadReport();
-console.log('Checked client, server and evidence for',report.cases.length,'recovery cases and',report.replay.length,'comparisons.');
+console.log('Checked client, server and evidence for',report.cases.length,'cases and',report.replay.length,'comparisons.');

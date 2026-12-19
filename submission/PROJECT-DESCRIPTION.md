@@ -70,8 +70,10 @@ verify that two interfaces agree on real, pinned inputs.
 Verified locally on 2026-12-19: build OK; 44 tests (default 43 pass / 1 documented
 skip; baseline and candidate checkouts 44/44, zero skips, on Node 22 and 24); SonarQube main gate OK at
 `fc5c3d1`; Tirion/llama.cpp live sample and SIGKILL recovery reproductions passed;
-Kane CLI run 1 passed against the local dashboard. A detached six-hour qualifying
-run (`overnight-2026-12-19`) started at 06:21:36Z on the clean `fc5c3d1` checkout;
-its log will be published after `check-log.mjs` verification. The demo video,
-authorized push/merge and Render deployment remain pending; see
+Kane CLI runs 1 and 3 passed against the local dashboard (recovery sample and
+published overnight evidence). The six-hour qualifying run
+`overnight-2026-12-19` completed at 12:28:50Z on the clean `fc5c3d1` checkout
+(16,320 cases, 510 batches, 0 mismatches, 1,020 traces, 6 h 7 m, uninterrupted) and
+passed `check-log.mjs`; it is published at `runs/overnight-2026-12-19.jsonl`.
+Authorized push/merge and Render deployment remain pending; see
 `docs/KNOWN-LIMITATIONS.md`.
