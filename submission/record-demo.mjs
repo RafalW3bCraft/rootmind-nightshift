@@ -147,7 +147,7 @@ try {
 const list = join(work, 'concat.txt');
 writeFileSync(list, videos.map(file => `file '${file}'`).join('\n') + '\n');
 const target = join('submission', 'demo.mp4');
-const ffmpeg = spawnSync('ffmpeg', [
+const ffmpeg = spawnSync('/usr/bin/ffmpeg', [
   '-y', '-f', 'concat', '-safe', '0', '-i', list,
   '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '28', '-pix_fmt', 'yuv420p',
   '-movflags', '+faststart', target

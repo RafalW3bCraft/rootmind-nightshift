@@ -23,7 +23,9 @@ export const model=new ChatCompletionsCompatibleProvider(modelConfig(process.env
 // instead of burning the full Tirion timeout on a cold or missing process.
 export async function modelReady(env=process.env) {
   const config=modelConfig(env);
-  const url=config.baseUrl.replace(/\/+$/,'')+'/models';
+  let base=config.baseUrl;
+  while(base.endsWith('/'))base=base.slice(0,-1);
+  const url=base+'/models';
   const headers=config.apiKey?{authorization:'Bearer '+config.apiKey}:undefined;
   let response;
   try {
